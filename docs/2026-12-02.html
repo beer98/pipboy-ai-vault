@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>瓶颈猎手 · 2026-12-02</title>
+<style>
+:root {
+  --bg: #F8F6F1;
+  --card: #FFFFFF;
+  --border: #E8E5DE;
+  --text: #1F2937;
+  --text-dim: #6B7280;
+  --buy: #15803D;
+  --buy-soft: #DCFCE7;
+  --watch: #B45309;
+  --watch-soft: #FEF3C7;
+  --avoid: #B91C1C;
+  --avoid-soft: #FEE2E2;
+  --accent: #1D4ED8;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", "Noto Sans CJK SC", Roboto, "Helvetica Neue",
+               Arial, sans-serif;
+  line-height: 1.5;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+.container { max-width: 920px; margin: 0 auto; padding: 24px 18px 80px; }
+header.app-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+}
+header.app-head h1 { font-size: 20px; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+header.app-head .date { color: var(--text-dim); font-size: 14px; font-variant-numeric: tabular-nums; }
+header.app-head .subtitle { color: var(--text-dim); font-size: 13px; margin-top: 4px; }
+
+.banner {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px 24px 20px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.banner::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+  background: var(--text-dim);
+}
+.banner-buy::before { background: var(--buy); }
+.banner-watch::before { background: var(--watch); }
+.banner-avoid::before { background: var(--avoid); }
+.banner-head { font-size: 13px; color: var(--text-dim); margin-bottom: 8px; letter-spacing: 0.04em; text-transform: uppercase; }
+.banner-headline { font-size: 26px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; margin-bottom: 14px; }
+.banner-counts { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--text-dim); }
+.banner-counts strong { color: var(--text); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.warning {
+  margin-top: 14px; padding: 10px 14px;
+  background: var(--avoid-soft); color: var(--avoid);
+  border-radius: 8px; font-weight: 600; font-size: 13px;
+}
+
+.section { margin-bottom: 28px; }
+.section h2 { font-size: 16px; font-weight: 600; margin: 0 0 14px; color: var(--text); }
+
+.picks-grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .picks-grid { grid-template-columns: 1fr 1fr; } }
+
+.pick-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  position: relative;
+}
+.pick-ribbon {
+  position: absolute; top: 0; right: 18px;
+  padding: 4px 10px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  border-radius: 0 0 6px 6px;
+  color: white;
+}
+.verdict-buy .pick-ribbon { background: var(--buy); }
+.verdict-watch .pick-ribbon { background: var(--watch); }
+.verdict-avoid .pick-ribbon { background: var(--avoid); }
+.verdict-buy { border-left: 3px solid var(--buy); }
+.verdict-watch { border-left: 3px solid var(--watch); }
+.verdict-avoid { border-left: 3px solid var(--avoid); }
+
+.pick-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.ticker { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 700; font-size: 18px; }
+.direction { color: var(--text-dim); font-size: 11px; letter-spacing: 0.06em; margin-top: 2px; }
+.price-block { text-align: right; }
+.price { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 18px; font-weight: 700; }
+.change { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.change.up { color: var(--buy); }
+.change.down { color: var(--avoid); }
+
+.pick-trend { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+.sparkline { display: block; }
+.trend-label { font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+
+.zone-bar-wrap { padding: 16px 0 30px; position: relative; }
+.zone-bar { position: relative; height: 4px; background: #EEE9DF; border-radius: 2px; }
+.zone-entry { position: absolute; top: 0; height: 100%; background: var(--accent); opacity: 0.5; border-radius: 2px; }
+.marker {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid white; box-shadow: 0 0 0 1px var(--text-dim);
+}
+.marker.stop { background: var(--avoid); box-shadow: 0 0 0 1px var(--avoid); }
+.marker.target { background: var(--buy); box-shadow: 0 0 0 1px var(--buy); }
+.marker.current { background: var(--text); box-shadow: 0 0 0 1px var(--text); width: 14px; height: 14px; }
+.marker-label {
+  position: absolute; top: 14px; transform: translateX(-50%);
+  font-size: 10px; color: var(--text-dim);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.current-label { top: 18px; color: var(--text); font-weight: 600; }
+
+.pick-meta { font-size: 13px; }
+.meta-row { display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px dashed var(--border); }
+.meta-row:first-child { border-top: none; }
+.meta-key { color: var(--text-dim); }
+.meta-val { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; }
+
+.pick-thesis { margin-top: 12px; padding: 10px 12px; background: #FBFAF6; border-radius: 8px; font-size: 13px; color: var(--text-dim); line-height: 1.55; }
+.pick-reason { margin-top: 10px; font-size: 13px; font-weight: 500; }
+.verdict-buy .pick-reason { color: var(--buy); }
+.verdict-watch .pick-reason { color: var(--watch); }
+.verdict-avoid .pick-reason { color: var(--avoid); }
+.reason-icon { margin-right: 4px; }
+
+.news-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .news-grid { grid-template-columns: 1fr 1fr; } }
+.news-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.news-card h3 { margin: 0 0 8px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14px; }
+.news-card ul { list-style: none; padding: 0; margin: 0; }
+.news-card li { padding: 6px 0; border-top: 1px dashed var(--border); font-size: 13px; line-height: 1.45; }
+.news-card li:first-child { border-top: none; }
+.news-card a { color: var(--accent); text-decoration: none; }
+.news-card a:hover { text-decoration: underline; }
+.news-pub { color: var(--text-dim); font-size: 11px; margin-left: 6px; }
+
+.critic { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 0; }
+.critic summary { padding: 14px 18px; cursor: pointer; font-weight: 600; font-size: 14px; user-select: none; list-style: none; }
+.critic summary::-webkit-details-marker { display: none; }
+.critic summary::before { content: "▸ "; color: var(--text-dim); }
+.critic[open] summary::before { content: "▾ "; }
+.critic-body { padding: 0 18px 16px; font-size: 13px; color: var(--text-dim); line-height: 1.7; }
+.critic-body p { margin: 0 0 10px; }
+
+/* Reasoning chain (5-layer thinking funnel) */
+.reasoning { margin-top: 14px; border-top: 1px dashed var(--border); padding-top: 12px; }
+.reasoning summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); list-style: none; padding: 4px 0; user-select: none; }
+.reasoning summary::-webkit-details-marker { display: none; }
+.reasoning summary::before { content: "▸ "; color: var(--text-dim); }
+.reasoning[open] summary::before { content: "▾ "; }
+.reasoning-body { padding-top: 10px; }
+.layer-row { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; font-size: 13px; }
+.layer-row.failure { color: var(--watch); border-top: 1px dashed var(--border); margin-top: 6px; padding-top: 8px; }
+.layer-section { padding: 8px 0; }
+.layer-tag { flex-shrink: 0; min-width: 88px; font-size: 11px; color: var(--text-dim); padding-top: 2px; font-weight: 600; letter-spacing: 0.02em; }
+.scorecard { margin-top: 6px; }
+.score-avg { font-size: 12px; color: var(--text-dim); margin-bottom: 8px; }
+.score-avg strong { color: var(--text); font-size: 13px; }
+.score-row { display: grid; grid-template-columns: 100px 1fr 28px; gap: 8px; align-items: center; padding: 3px 0; font-size: 12px; }
+.score-label { color: var(--text-dim); }
+.score-track { background: #EEE9DF; height: 8px; border-radius: 4px; overflow: hidden; }
+.score-fill { display: block; height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+.score-val { text-align: right; font-family: ui-monospace, "SF Mono", monospace; color: var(--text); font-weight: 600; }
+
+/* Findings (severity-graded red team) */
+.findings { display: grid; gap: 10px; }
+.finding { border-left: 4px solid; border-radius: 8px; padding: 12px 14px; }
+.finding-head { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; align-items: center; margin-bottom: 6px; }
+.finding-sev { font-weight: 700; letter-spacing: 0.04em; }
+.finding-cat { color: var(--text-dim); font-family: ui-monospace, "SF Mono", monospace; }
+.finding-tickers { color: var(--text-dim); font-family: ui-monospace, "SF Mono", monospace; }
+.data-lim-tag { background: var(--card); color: var(--text-dim); padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); font-weight: 600; }
+.finding-title { font-size: 14px; margin-bottom: 4px; }
+.finding-detail { font-size: 13px; color: var(--text); line-height: 1.55; margin-bottom: 6px; }
+.finding-action { font-size: 12px; color: var(--text-dim); font-style: italic; }
+.finding-source { font-size: 10px; padding: 1px 5px; border-radius: 3px; background: var(--card); border: 1px solid var(--border); color: var(--text-dim); font-family: ui-monospace, "SF Mono", monospace; }
+
+/* Audit stat (self-evolution counter) */
+.audit-stat { margin-top: 10px; padding: 8px 12px; background: #F1F0EB; color: var(--text-dim); border-radius: 6px; font-size: 12px; font-weight: 500; }
+
+footer.app-foot { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 12px; text-align: center; }
+footer.app-foot a { color: var(--text-dim); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="app-head">
+    <div>
+      <h1>瓶颈猎手</h1>
+      <div class="subtitle">美股每日扫描 · Serenity 思维原型</div>
+    </div>
+    <div class="date">2026-12-02</div>
+  </header>
+  
+    <section class="banner banner-buy">
+      <div class="banner-head">今日核心判断</div>
+      <div class="banner-headline">今天可以下手 1 只</div>
+      <div class="banner-counts">
+        <span class="count-buy">🟢 BUY <strong>1</strong></span>
+        <span class="count-watch">🟡 WATCH <strong>2</strong></span>
+        <span class="count-avoid">🔴 AVOID <strong>0</strong></span>
+      </div>
+      <div class="audit-stat">✓ 单轮审计通过，无 BLOCKER</div>
+      
+    </section>
+    
+  <section class="section">
+    <h2>📊 持仓建议</h2>
+    <div class="picks-grid">
+    <article class="pick-card verdict-buy">
+      <div class="pick-ribbon">BUY</div>
+      <div class="pick-head">
+        <div>
+          <div class="ticker">$AXTI</div>
+          <div class="direction">LONG</div>
+        </div>
+        <div class="price-block">
+          <div class="price">$40.03</div>
+          <div class="change up">+1.68%</div>
+        </div>
+      </div>
+      <div class="pick-trend">
+        <svg viewBox="0 0 140 40" width="140" height="40" xmlns="http://www.w3.org/2000/svg" class="sparkline"><path d="M 0.0,38.0 L 35.0,36.3 L 70.0,17.6 L 105.0,10.8 L 140.0,2.0 L 140,40 L 0,40 Z" fill="#15803D" fill-opacity="0.08"/><path d="M 0.0,38.0 L 35.0,36.3 L 70.0,17.6 L 105.0,10.8 L 140.0,2.0" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="trend-label">5日 +26.8%</div>
+      </div>
+      
+    <div class="zone-bar-wrap">
+      <div class="zone-bar">
+        <div class="zone-entry" style="left:25.5%;width:14.0%" title="入场区 $37.5-$40.5"></div>
+        <div class="marker stop" style="left:6.9%" title="止损 $33.5"></div><div class="marker-label stop-label" style="left:6.9%">stop $33.5</div><div class="marker target" style="left:93.1%" title="止盈 $52.0"></div><div class="marker-label target-label" style="left:93.1%">target $52</div><div class="marker current" style="left:37.3%" title="当前 $40.03"></div><div class="marker-label current-label" style="left:37.3%">$40.03</div>
+      </div>
+    </div>
+    
+      <div class="pick-meta">
+        <div class="meta-row"><span class="meta-key">入场区间</span><span class="meta-val">37.50-40.50</span></div>
+        <div class="meta-row"><span class="meta-key">结构</span><span class="meta-val">正股（分两批，首批60%）</span></div>
+      </div>
+      <div class="pick-thesis">MRVL-LITE 铜转光拐点 + InP 衬底是唯一物理瓶颈，产能扩至3倍仍供不应求，backlog超5亿美元且散户无热度。</div>
+      <div class="pick-reason"><span class="reason-icon">✓</span> 区间内，可执行</div>
+      
+    <details class="reasoning">
+      <summary>🔬 为什么这只票（5 层思考漏斗）</summary>
+      <div class="reasoning-body">
+        <div class="layer-row"><span class="layer-tag">L1 催化剂</span><span>MRVL以1150亿美元收购LITE，CEO称铜转光是独立于capex增速的技术拐点</span></div>
+        <div class="layer-row"><span class="layer-tag">L2 供应链节点</span><span>CPO 800G/1.6T光模块上游 InP 磷化铟衬底（激光器核心材料）</span></div>
+        <div class="layer-section"><span class="layer-tag">L3 7 维度打分</span><div class="scorecard"><div class="score-avg">总分 <strong>7.6</strong> / 10</div><div class="score-row"><span class="score-label">产能/需求剪刀差</span><span class="score-track"><span class="score-fill" style="width:100%;background:var(--buy)"></span></span><span class="score-val">10</span></div><div class="score-row"><span class="score-label">替代难度</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div><div class="score-row"><span class="score-label">估值安全垫</span><span class="score-track"><span class="score-fill" style="width:60%;background:var(--watch)"></span></span><span class="score-val">6</span></div><div class="score-row"><span class="score-label">财务质量</span><span class="score-track"><span class="score-fill" style="width:60%;background:var(--watch)"></span></span><span class="score-val">6</span></div><div class="score-row"><span class="score-label">技术形态</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">期权链流动性</span><span class="score-track"><span class="score-fill" style="width:50%;background:var(--watch)"></span></span><span class="score-val">5</span></div><div class="score-row"><span class="score-label">反向关注度</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div></div></div>
+        <div class="layer-row"><span class="layer-tag">L4 社交信号</span><span>无KOL信号、散户零热度，仅Zacks机构视角梳理产能，属最高价值冷门象限</span></div>
+        <div class="layer-row"><span class="layer-tag">L5 期权结构</span><span>市值26亿、期权链薄，用正股分两批建仓避免滑点</span></div>
+        <div class="layer-row failure"><span class="layer-tag">⚠ 失败信号</span><span>若InP季度收入环比增速从+30%级降至&lt;10%，说明扩产未转化为收入</span></div>
+      </div>
+    </details>
+    
+    </article>
+    
+    <article class="pick-card verdict-watch">
+      <div class="pick-ribbon">WATCH</div>
+      <div class="pick-head">
+        <div>
+          <div class="ticker">$MU</div>
+          <div class="direction">LONG</div>
+        </div>
+        <div class="price-block">
+          <div class="price">$731.58</div>
+          <div class="change up">+0.36%</div>
+        </div>
+      </div>
+      <div class="pick-trend">
+        <svg viewBox="0 0 140 40" width="140" height="40" xmlns="http://www.w3.org/2000/svg" class="sparkline"><path d="M 0.0,30.1 L 35.0,38.0 L 70.0,25.4 L 105.0,13.4 L 140.0,2.0 L 140,40 L 0,40 Z" fill="#B45309" fill-opacity="0.08"/><path d="M 0.0,30.1 L 35.0,38.0 L 70.0,25.4 L 105.0,13.4 L 140.0,2.0" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="trend-label">5日 +16.2%</div>
+      </div>
+      
+    <div class="zone-bar-wrap">
+      <div class="zone-bar">
+        <div class="zone-entry" style="left:21.3%;width:7.2%" title="入场区 $680-$700"></div>
+        <div class="marker stop" style="left:6.9%" title="止损 $640.0"></div><div class="marker-label stop-label" style="left:6.9%">stop $640</div><div class="marker target" style="left:93.1%" title="止盈 $880.0"></div><div class="marker-label target-label" style="left:93.1%">target $880</div><div class="marker current" style="left:39.8%" title="当前 $731.58"></div><div class="marker-label current-label" style="left:39.8%">$731.58</div>
+      </div>
+    </div>
+    
+      <div class="pick-meta">
+        <div class="meta-row"><span class="meta-key">入场区间</span><span class="meta-val">680.00-700.00</span></div>
+        <div class="meta-row"><span class="meta-key">结构</span><span class="meta-val">SellPut30Δ 30-45DTE</span></div>
+      </div>
+      <div class="pick-thesis">CEO明示内存短缺延续至2028且明年更紧，合约签至2031，最低价也能超越历史毛利率高点，周期性资产被重定价为战略资产。</div>
+      <div class="pick-reason"><span class="reason-icon">✓</span> 高于入场区 4.5%，等回踩</div>
+      
+    <details class="reasoning">
+      <summary>🔬 为什么这只票（5 层思考漏斗）</summary>
+      <div class="reasoning-body">
+        <div class="layer-row"><span class="layer-tag">L1 催化剂</span><span>美光CEO行业会议称内存短缺将持续到2028年且明年更紧，签约延长至2031</span></div>
+        <div class="layer-row"><span class="layer-tag">L2 供应链节点</span><span>HBM/DRAM内存，AI系统性能的决定性瓶颈</span></div>
+        <div class="layer-section"><span class="layer-tag">L3 7 维度打分</span><div class="scorecard"><div class="score-avg">总分 <strong>7.7</strong> / 10</div><div class="score-row"><span class="score-label">产能/需求剪刀差</span><span class="score-track"><span class="score-fill" style="width:100%;background:var(--buy)"></span></span><span class="score-val">10</span></div><div class="score-row"><span class="score-label">替代难度</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">估值安全垫</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">财务质量</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div><div class="score-row"><span class="score-label">技术形态</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">期权链流动性</span><span class="score-track"><span class="score-fill" style="width:100%;background:var(--buy)"></span></span><span class="score-val">10</span></div><div class="score-row"><span class="score-label">反向关注度</span><span class="score-track"><span class="score-fill" style="width:30%;background:var(--avoid)"></span></span><span class="score-val">3</span></div></div></div>
+        <div class="layer-row"><span class="layer-tag">L4 社交信号</span><span>媒体密集转述基本面事实，零售非炒作型关注，未达拥挤阈值</span></div>
+        <div class="layer-row"><span class="layer-tag">L5 期权结构</span><span>期权链最厚且IV偏高，卖put在回调中低价收货并收权利金</span></div>
+        <div class="layer-row failure"><span class="layer-tag">⚠ 失败信号</span><span>若DRAM/HBM月度合约价环比转负或涨幅收窄至2%以内，短缺叙事动摇</span></div>
+      </div>
+    </details>
+    
+    </article>
+    
+    <article class="pick-card verdict-watch">
+      <div class="pick-ribbon">WATCH</div>
+      <div class="pick-head">
+        <div>
+          <div class="ticker">$COHR</div>
+          <div class="direction">LONG</div>
+        </div>
+        <div class="price-block">
+          <div class="price">$265.86</div>
+          <div class="change up">+0.91%</div>
+        </div>
+      </div>
+      <div class="pick-trend">
+        <svg viewBox="0 0 140 40" width="140" height="40" xmlns="http://www.w3.org/2000/svg" class="sparkline"><path d="M 0.0,38.0 L 35.0,38.0 L 70.0,23.7 L 105.0,14.0 L 140.0,2.0 L 140,40 L 0,40 Z" fill="#B45309" fill-opacity="0.08"/><path d="M 0.0,38.0 L 35.0,38.0 L 70.0,23.7 L 105.0,14.0 L 140.0,2.0" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="trend-label">5日 +35.5%</div>
+      </div>
+      
+    <div class="zone-bar-wrap">
+      <div class="zone-bar">
+        <div class="zone-entry" style="left:21.6%;width:9.2%" title="入场区 $252-$262"></div>
+        <div class="marker stop" style="left:6.9%" title="止损 $236.0"></div><div class="marker-label stop-label" style="left:6.9%">stop $236</div><div class="marker target" style="left:93.1%" title="止盈 $330.0"></div><div class="marker-label target-label" style="left:93.1%">target $330</div><div class="marker current" style="left:34.3%" title="当前 $265.86"></div><div class="marker-label current-label" style="left:34.3%">$265.86</div>
+      </div>
+    </div>
+    
+      <div class="pick-meta">
+        <div class="meta-row"><span class="meta-key">入场区间</span><span class="meta-val">252.00-262.00</span></div>
+        <div class="meta-row"><span class="meta-key">结构</span><span class="meta-val">正股（限价挂单，不追现价）</span></div>
+      </div>
+      <div class="pick-thesis">MRVL吞并LITE后客户寻求第二供应商，COHR是唯一具6英寸InP产线自供能力的对手方，且机构叙事仍停留在估值合理而非升级。</div>
+      <div class="pick-reason"><span class="reason-icon">✓</span> 高于入场区 1.5%，等回踩</div>
+      
+    <details class="reasoning">
+      <summary>🔬 为什么这只票（5 层思考漏斗）</summary>
+      <div class="reasoning-body">
+        <div class="layer-row"><span class="layer-tag">L1 催化剂</span><span>MRVL收购LITE引发光模块供应链再平衡，竞争者减少利于COHR获份额</span></div>
+        <div class="layer-row"><span class="layer-tag">L2 供应链节点</span><span>800G/1.6T光模块InP激光器与光电探测器（德州+瑞典6英寸产线）</span></div>
+        <div class="layer-section"><span class="layer-tag">L3 7 维度打分</span><div class="scorecard"><div class="score-avg">总分 <strong>7.3</strong> / 10</div><div class="score-row"><span class="score-label">产能/需求剪刀差</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">替代难度</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">估值安全垫</span><span class="score-track"><span class="score-fill" style="width:60%;background:var(--watch)"></span></span><span class="score-val">6</span></div><div class="score-row"><span class="score-label">财务质量</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">技术形态</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div><div class="score-row"><span class="score-label">期权链流动性</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div><div class="score-row"><span class="score-label">反向关注度</span><span class="score-track"><span class="score-fill" style="width:50%;background:var(--watch)"></span></span><span class="score-val">5</span></div></div></div>
+        <div class="layer-row"><span class="layer-tag">L4 社交信号</span><span>Simply Wall St评为估值合理而非升级，机构覆盖存在但无热炒</span></div>
+        <div class="layer-row"><span class="layer-tag">L5 期权结构</span><span>5日已涨26%，用正股限价单等回踩，避免急涨追高</span></div>
+        <div class="layer-row failure"><span class="layer-tag">⚠ 失败信号</span><span>若InP激光器交期从26周以上缩至16周以内，瓶颈叙事瓦解</span></div>
+      </div>
+    </details>
+    
+    </article>
+    </div>
+  </section>
+  
+    <section class="section">
+      <h2>📰 最新新闻</h2>
+      <div class="news-grid"><div class="news-card"><h3>$AXTI</h3><ul><li><a href="https://finance.yahoo.com/technology/ai/articles/axt-axti-puts-ai-optical-011356886.html" target="_blank" rel="noopener">AXT (AXTI) Puts AI Optical Demand In Focus As Valuation Questions Return</a> <span class="news-pub">Simply Wall St.</span></li><li><a href="https://finance.yahoo.com/markets/stocks/articles/axt-stock-bull-case-changed-001501358.html" target="_blank" rel="noopener">AXT Stock Has The Bull Case Changed After Capacity Expansion Plans</a> <span class="news-pub">Simply Wall St.</span></li><li><a href="https://finance.yahoo.com/markets/stocks/articles/does-axt-axti-look-expensive-211643366.html" target="_blank" rel="noopener">Does AXT (AXTI) Look Expensive After Its Sharp Sector Rally?</a> <span class="news-pub">Simply Wall St.</span></li></ul></div><div class="news-card"><h3>$MU</h3><ul><li><a href="https://www.fool.com/investing/2026/12/02/micron-ceo-memory-supply-shortage-to-last-into-2028/" target="_blank" rel="noopener">Micron CEO: Memory Supply Shortage to Last Into 2028</a> <span class="news-pub">Motley Fool</span></li><li><a href="https://stocktwits.com/news-articles/markets/equity/nvda-amd-mu-smci-retail-doj-subpoena-nvidia-china-chip-smuggling-probes/cN5T9y4R9Y6" target="_blank" rel="noopener">NVDA, AMD, MU, SMCI Slide Overnight: Retail Weighs DOJ’s Move To Subpoena Nvidia In China Chip-Smuggling Probes</a> <span class="news-pub">Stocktwits</span></li><li><a href="https://stocktwits.com/news-articles/markets/equity/mu-sndk-skhy-micron-deals-2031-minimum-prices-beat-margin-highs/cN5TPWKR9Yh" target="_blank" rel="noopener">MU, SNDK, SKHY Start December Hot — Micron Inks Deals Past 2031, Says Even Minimum Prices Can Beat Past Margin Highs</a> <span class="news-pub">Stocktwits</span></li></ul></div><div class="news-card"><h3>$COHR</h3><ul><li><a href="https://finance.yahoo.com/technology/articles/axti-ramps-inp-capacity-fuel-140600998.html" target="_blank" rel="noopener">AXTI Ramps Up InP Capacity: Can It Fuel Sustained Revenue Growth?</a> <span class="news-pub">Zacks</span></li><li><a href="https://finance.yahoo.com/markets/stocks/articles/mrvl-surges-60-2-buy-132900044.html" target="_blank" rel="noopener">MRVL Surges 60.2% in a Year: Should You Buy, Sell or Hold the Stock?</a> <span class="news-pub">Zacks</span></li><li><a href="https://finance.yahoo.com/markets/stocks/articles/heres-much-1000-investment-coherent-123003640.html" target="_blank" rel="noopener">Here&#x27;s How Much a $1000 Investment in Coherent Made 10 Years Ago Would Be Worth Today</a> <span class="news-pub">Zacks</span></li></ul></div></div>
+    </section>
+    
+  
+  
+    <section class="section">
+      <details class="critic">
+        <summary>🛡️ 红队自审批注（点击展开）</summary>
+        <div class="critic-body"><p>
+```json
+{
+  &quot;findings&quot;: [
+    {
+      &quot;severity&quot;: &quot;BLOCKER&quot;,
+      &quot;category&quot;: &quot;RULE_VIOLATION&quot;,
+      &quot;affected_tickers&quot;: [&quot;$MU&quot;],
+      &quot;title&quot;: &quot;MU 卖 put 30-45DTE 必然跨越 12 月财报日&quot;,
+      &quot;detail&quot;: &quot;Layer 5 / 动作 #2 给出的结构是「Sell Cash-Secured Put，30–45 DTE，Δ≈0.30」，扫描日为 2026-12-02，即到期落在 2027-01-01 至 01-16 区间。美光财年 Q1 财报历来在 12 月中下旬（近年为 12/17 前后）披露，因此无论取 30 还是 45 DTE，到期日都完整包住财报事件。规则库明确把「财报日裸卖期权」列为 BLOCKER 级实质风险；且报告自身的「规则库检查」表格里完全没有出现财报日相关条目，说明这一条被漏检而非已排除。财报若出现指引下修，$690 行权价的 CSP 无法止损，只能接货。&quot;,
+      &quot;actionable&quot;: &quot;三选一：(a) 把到期日压到 2026-12-12 之前（≈10DTE，权利金大幅减少）；(b) 等财报公布后再卖；(c) 改为 put credit spread（如卖 690 / 买 640），把财报跳空风险封顶。不要用裸 CSP 跨财报。&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;FAILURE_SIGNAL&quot;,
+      &quot;affected_tickers&quot;: [&quot;$MU&quot;],
+      &quot;title&quot;: &quot;short put 的「止损 $640 正股等效」不可执行&quot;,
+      &quot;detail&quot;: &quot;动作 #2 写着「止损（对应正股等效）：$640（跌破 12 月初低点 $601.25 前的结构位）」，但结构是卖出 put。若正股跳空跌破 $640，卖方只能在 $690 被行权，无法在 $640 执行任何止损动作；报告把正股止损口径套在 short put 上，会让用户误以为亏损被封在 (690-640)=$50/股。结合上文财报跨期问题，实际风险敞口是无上限向下（至零）。&quot;,
+      &quot;actionable&quot;: &quot;在报告里明确改成「本结构的风险不是止损，而是 accept assignment 接货 $690」，并给出接货后的现金占用与最大可承受跌幅；或加买保护性 put 把等效止损做实。&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;BLIND_SPOT&quot;,
+      &quot;affected_tickers&quot;: [&quot;$MU&quot;],
+      &quot;title&quot;: &quot;MU 从 52 周高点回撤 42% 的原因未解释&quot;,
+      &quot;detail&quot;: &quot;动作 #2 论点段写「52 周区间 $221.69–$1,255，当前 $731.58 仍在区间中位偏下，未拥挤」。这句话本身暴露出一个数字：现价距 52 周高点 -41.7%。一只毛利率已到 80.71%、号称短缺延续到 2028 的股票，为何此前腰斩？这正是「最可能的失败路径」——历史上已经发生过一次的市场怀疑（内存见顶/指引下修/客户去库存）。报告的两条反方（HBM4 良率被 SK 抢先、CEO 顶部乐观）都没有触及这段已经实现的回撤，属于反方未覆盖最关键失败路径。&quot;,
+      &quot;actionable&quot;: &quot;补一段：$1,255→$731 这段回撤的触发事件是什么（财报指引？周期担忧？拆股/除权口径？）。若无法解释，说明「周期被重定价为战略资产」的叙事至少被市场否定过一次，仓位应下调。&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;BLIND_SPOT&quot;,
+      &quot;affected_tickers&quot;: [&quot;$MU&quot;],
+      &quot;title&quot;: &quot;催化剂 #5 的 $2500 亿扩产是 2028+ 供给炸弹，被当中性信息列示&quot;,
+      &quot;detail&quot;: &quot;Layer 1 #5「NVIDIA 称美光将在美国内存制造投入超 $2500 亿」被放在催化剂表里，但其投产周期恰好落在「短缺到 2028」结束的时间点，是长期供给过剩的直接来源，也是毛利率从 80.71% 回归的最大机制。报告在归纳段只提「长期产能承诺与回购竞争的讨论」，没有把它写进 MU 的反方或失败信号。&quot;,
+      &quot;actionable&quot;: &quot;在 MU 反方补第 3 条：$2500 亿本土产能 2028–2030 落地＝本轮短缺叙事的终点，目标价 $880 隐含的持有周期若跨过 2028，需要额外的退出纪律。&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;THESIS_WEAKNESS&quot;,
+      &quot;affected_tickers&quot;: [&quot;$MU&quot;],
+      &quot;title&quot;: &quot;用 80.71% 毛利率论证「还有上行」是逻辑倒置&quot;,
+      &quot;detail&quot;: &quot;论点写「『最低价也能超越历史毛利率高点』（毛利率已达 80.71%）」，把已经处于历史峰值之上的毛利率当作重估的安全垫。周期股在峰值毛利率上做「战略资产重定价」，缺乏利润率继续扩张的空间论证；报告自己的反方②也承认「管理层常在顶部附近最乐观」，但两条之间没有做交叉验证。财务分 9/10 也未说明这是峰值利润还是中枢利润。&quot;,
+      &quot;actionable&quot;: &quot;把「80.71% 毛利率 vs 历史峰值」明确对照，说明目标价 $880 对应的是估值倍数扩张（PE 重估）还是盈利继续上行；若靠倍数，需给出倍数依据。&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;THESIS_WEAKNESS&quot;,
+      &quot;affected_tickers&quot;: [&quot;$AXTI&quot;, &quot;$COHR&quot;],
+      &quot;title&quot;: &quot;MRVL「2031 年 $115B 营收」数字量级不自洽，却是论点基石&quot;,
+      &quot;detail&quot;: &quot;Layer 1 #1 引用「CEO Murphy 称 2031 财年合并公司营收可达约 $115B，含约 $11B 收入协同」。按公开量级，MRVL 年营收在 $8B 上下、LITE 在 $1.5B 上下，合并约 $10B；5 年做到 $115B 需要 &gt;60% 的年复合增速，而「协同」只有 $11B（约合 10% 量级增量），两个数字无法互相支撑。高度疑似把 TAM、累计订单或「$11.5B」误听成 $115B。而这条数字正是报告「一句话归纳」里「管理层首次量化拐点」的核心证据，也是 AXTI / COHR 两条论点的叙事来源。另外，报告附带的 Stocktwits 链接为 hash 型 slug、TIKR/Barron&#x27;s 链接均无法从文本侧核实，建议以公司 IR 电话会原文为准。&quot;,
+      &quot;actionable&quot;: &quot;回听 MRVL Q3 FY27 电话会原文，确认 $115B 的口径（公司总营收 / TAM / 累计 Bookings）。若为误读，AXTI 与 COHR 的「拐点已被量化」这一前提需要重写。&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;FAILURE_SIGNAL&quot;,
+      &quot;affected_tickers&quot;: [&quot;$</p><p>```json
+{
+  &quot;findings&quot;: []
+}
+```
+</p></div>
+      </details>
+    </section>
+    
+  <footer class="app-foot">
+    生成时间 2026-12-02 09:14 UTC · 数据来源 Yahoo Finance (~15分钟延迟) ·
+    <a href="https://github.com/beer98/pipboy-ai-vault">GitHub</a>
+  </footer>
+</div>
+</body>
+</html>
