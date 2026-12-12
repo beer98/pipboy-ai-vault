@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>瓶颈猎手 · 2026-12-12</title>
+<style>
+:root {
+  --bg: #F8F6F1;
+  --card: #FFFFFF;
+  --border: #E8E5DE;
+  --text: #1F2937;
+  --text-dim: #6B7280;
+  --buy: #15803D;
+  --buy-soft: #DCFCE7;
+  --watch: #B45309;
+  --watch-soft: #FEF3C7;
+  --avoid: #B91C1C;
+  --avoid-soft: #FEE2E2;
+  --accent: #1D4ED8;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", "Noto Sans CJK SC", Roboto, "Helvetica Neue",
+               Arial, sans-serif;
+  line-height: 1.5;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+.container { max-width: 920px; margin: 0 auto; padding: 24px 18px 80px; }
+header.app-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+}
+header.app-head h1 { font-size: 20px; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+header.app-head .date { color: var(--text-dim); font-size: 14px; font-variant-numeric: tabular-nums; }
+header.app-head .subtitle { color: var(--text-dim); font-size: 13px; margin-top: 4px; }
+
+.banner {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px 24px 20px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.banner::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+  background: var(--text-dim);
+}
+.banner-buy::before { background: var(--buy); }
+.banner-watch::before { background: var(--watch); }
+.banner-avoid::before { background: var(--avoid); }
+.banner-head { font-size: 13px; color: var(--text-dim); margin-bottom: 8px; letter-spacing: 0.04em; text-transform: uppercase; }
+.banner-headline { font-size: 26px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; margin-bottom: 14px; }
+.banner-counts { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--text-dim); }
+.banner-counts strong { color: var(--text); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.warning {
+  margin-top: 14px; padding: 10px 14px;
+  background: var(--avoid-soft); color: var(--avoid);
+  border-radius: 8px; font-weight: 600; font-size: 13px;
+}
+
+.section { margin-bottom: 28px; }
+.section h2 { font-size: 16px; font-weight: 600; margin: 0 0 14px; color: var(--text); }
+
+.picks-grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .picks-grid { grid-template-columns: 1fr 1fr; } }
+
+.pick-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  position: relative;
+}
+.pick-ribbon {
+  position: absolute; top: 0; right: 18px;
+  padding: 4px 10px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  border-radius: 0 0 6px 6px;
+  color: white;
+}
+.verdict-buy .pick-ribbon { background: var(--buy); }
+.verdict-watch .pick-ribbon { background: var(--watch); }
+.verdict-avoid .pick-ribbon { background: var(--avoid); }
+.verdict-buy { border-left: 3px solid var(--buy); }
+.verdict-watch { border-left: 3px solid var(--watch); }
+.verdict-avoid { border-left: 3px solid var(--avoid); }
+
+.pick-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.ticker { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 700; font-size: 18px; }
+.direction { color: var(--text-dim); font-size: 11px; letter-spacing: 0.06em; margin-top: 2px; }
+.price-block { text-align: right; }
+.price { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 18px; font-weight: 700; }
+.change { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.change.up { color: var(--buy); }
+.change.down { color: var(--avoid); }
+
+.pick-trend { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+.sparkline { display: block; }
+.trend-label { font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+
+.zone-bar-wrap { padding: 16px 0 30px; position: relative; }
+.zone-bar { position: relative; height: 4px; background: #EEE9DF; border-radius: 2px; }
+.zone-entry { position: absolute; top: 0; height: 100%; background: var(--accent); opacity: 0.5; border-radius: 2px; }
+.marker {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid white; box-shadow: 0 0 0 1px var(--text-dim);
+}
+.marker.stop { background: var(--avoid); box-shadow: 0 0 0 1px var(--avoid); }
+.marker.target { background: var(--buy); box-shadow: 0 0 0 1px var(--buy); }
+.marker.current { background: var(--text); box-shadow: 0 0 0 1px var(--text); width: 14px; height: 14px; }
+.marker-label {
+  position: absolute; top: 14px; transform: translateX(-50%);
+  font-size: 10px; color: var(--text-dim);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.current-label { top: 18px; color: var(--text); font-weight: 600; }
+
+.pick-meta { font-size: 13px; }
+.meta-row { display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px dashed var(--border); }
+.meta-row:first-child { border-top: none; }
+.meta-key { color: var(--text-dim); }
+.meta-val { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; }
+
+.pick-thesis { margin-top: 12px; padding: 10px 12px; background: #FBFAF6; border-radius: 8px; font-size: 13px; color: var(--text-dim); line-height: 1.55; }
+.pick-reason { margin-top: 10px; font-size: 13px; font-weight: 500; }
+.verdict-buy .pick-reason { color: var(--buy); }
+.verdict-watch .pick-reason { color: var(--watch); }
+.verdict-avoid .pick-reason { color: var(--avoid); }
+.reason-icon { margin-right: 4px; }
+
+.news-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .news-grid { grid-template-columns: 1fr 1fr; } }
+.news-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.news-card h3 { margin: 0 0 8px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14px; }
+.news-card ul { list-style: none; padding: 0; margin: 0; }
+.news-card li { padding: 6px 0; border-top: 1px dashed var(--border); font-size: 13px; line-height: 1.45; }
+.news-card li:first-child { border-top: none; }
+.news-card a { color: var(--accent); text-decoration: none; }
+.news-card a:hover { text-decoration: underline; }
+.news-pub { color: var(--text-dim); font-size: 11px; margin-left: 6px; }
+
+.critic { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 0; }
+.critic summary { padding: 14px 18px; cursor: pointer; font-weight: 600; font-size: 14px; user-select: none; list-style: none; }
+.critic summary::-webkit-details-marker { display: none; }
+.critic summary::before { content: "▸ "; color: var(--text-dim); }
+.critic[open] summary::before { content: "▾ "; }
+.critic-body { padding: 0 18px 16px; font-size: 13px; color: var(--text-dim); line-height: 1.7; }
+.critic-body p { margin: 0 0 10px; }
+
+/* Reasoning chain (5-layer thinking funnel) */
+.reasoning { margin-top: 14px; border-top: 1px dashed var(--border); padding-top: 12px; }
+.reasoning summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); list-style: none; padding: 4px 0; user-select: none; }
+.reasoning summary::-webkit-details-marker { display: none; }
+.reasoning summary::before { content: "▸ "; color: var(--text-dim); }
+.reasoning[open] summary::before { content: "▾ "; }
+.reasoning-body { padding-top: 10px; }
+.layer-row { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; font-size: 13px; }
+.layer-row.failure { color: var(--watch); border-top: 1px dashed var(--border); margin-top: 6px; padding-top: 8px; }
+.layer-section { padding: 8px 0; }
+.layer-tag { flex-shrink: 0; min-width: 88px; font-size: 11px; color: var(--text-dim); padding-top: 2px; font-weight: 600; letter-spacing: 0.02em; }
+.scorecard { margin-top: 6px; }
+.score-avg { font-size: 12px; color: var(--text-dim); margin-bottom: 8px; }
+.score-avg strong { color: var(--text); font-size: 13px; }
+.score-row { display: grid; grid-template-columns: 100px 1fr 28px; gap: 8px; align-items: center; padding: 3px 0; font-size: 12px; }
+.score-label { color: var(--text-dim); }
+.score-track { background: #EEE9DF; height: 8px; border-radius: 4px; overflow: hidden; }
+.score-fill { display: block; height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+.score-val { text-align: right; font-family: ui-monospace, "SF Mono", monospace; color: var(--text); font-weight: 600; }
+
+/* Findings (severity-graded red team) */
+.findings { display: grid; gap: 10px; }
+.finding { border-left: 4px solid; border-radius: 8px; padding: 12px 14px; }
+.finding-head { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; align-items: center; margin-bottom: 6px; }
+.finding-sev { font-weight: 700; letter-spacing: 0.04em; }
+.finding-cat { color: var(--text-dim); font-family: ui-monospace, "SF Mono", monospace; }
+.finding-tickers { color: var(--text-dim); font-family: ui-monospace, "SF Mono", monospace; }
+.data-lim-tag { background: var(--card); color: var(--text-dim); padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); font-weight: 600; }
+.finding-title { font-size: 14px; margin-bottom: 4px; }
+.finding-detail { font-size: 13px; color: var(--text); line-height: 1.55; margin-bottom: 6px; }
+.finding-action { font-size: 12px; color: var(--text-dim); font-style: italic; }
+.finding-source { font-size: 10px; padding: 1px 5px; border-radius: 3px; background: var(--card); border: 1px solid var(--border); color: var(--text-dim); font-family: ui-monospace, "SF Mono", monospace; }
+
+/* Audit stat (self-evolution counter) */
+.audit-stat { margin-top: 10px; padding: 8px 12px; background: #F1F0EB; color: var(--text-dim); border-radius: 6px; font-size: 12px; font-weight: 500; }
+
+footer.app-foot { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 12px; text-align: center; }
+footer.app-foot a { color: var(--text-dim); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="app-head">
+    <div>
+      <h1>瓶颈猎手</h1>
+      <div class="subtitle">美股每日扫描 · Serenity 思维原型</div>
+    </div>
+    <div class="date">2026-12-12</div>
+  </header>
+  
+    <section class="banner banner-watch">
+      <div class="banner-head">今日核心判断</div>
+      <div class="banner-headline">今天观察 4 只，等回踩</div>
+      <div class="banner-counts">
+        <span class="count-buy">🟢 BUY <strong>0</strong></span>
+        <span class="count-watch">🟡 WATCH <strong>4</strong></span>
+        <span class="count-avoid">🔴 AVOID <strong>0</strong></span>
+      </div>
+      <div class="audit-stat">✓ 单轮审计通过，无 BLOCKER</div>
+      
+    </section>
+    
+  <section class="section">
+    <h2>📊 持仓建议</h2>
+    <div class="picks-grid">
+    <article class="pick-card verdict-watch">
+      <div class="pick-ribbon">WATCH</div>
+      <div class="pick-head">
+        <div>
+          <div class="ticker">$COHR</div>
+          <div class="direction">LONG</div>
+        </div>
+        <div class="price-block">
+          <div class="price">$255.83</div>
+          <div class="change up">+8.81%</div>
+        </div>
+      </div>
+      <div class="pick-trend">
+        <svg viewBox="0 0 140 40" width="140" height="40" xmlns="http://www.w3.org/2000/svg" class="sparkline"><path d="M 0.0,26.0 L 35.0,38.0 L 70.0,23.4 L 105.0,25.6 L 140.0,2.0 L 140,40 L 0,40 Z" fill="#B45309" fill-opacity="0.08"/><path d="M 0.0,26.0 L 35.0,38.0 L 70.0,23.4 L 105.0,25.6 L 140.0,2.0" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="trend-label">5日 +7.1%</div>
+      </div>
+      
+    <div class="zone-bar-wrap">
+      <div class="zone-bar">
+        <div class="zone-entry" style="left:26.9%;width:8.0%" title="入场区 $244-$252"></div>
+        <div class="marker stop" style="left:6.9%" title="止损 $224.0"></div><div class="marker-label stop-label" style="left:6.9%">stop $224</div><div class="marker target" style="left:93.1%" title="止盈 $310.0"></div><div class="marker-label target-label" style="left:93.1%">target $310</div><div class="marker current" style="left:38.8%" title="当前 $255.83"></div><div class="marker-label current-label" style="left:38.8%">$255.83</div>
+      </div>
+    </div>
+    
+      <div class="pick-meta">
+        <div class="meta-row"><span class="meta-key">入场区间</span><span class="meta-val">244.00-252.00</span></div>
+        <div class="meta-row"><span class="meta-key">结构</span><span class="meta-val">正股分批(首笔60%回踩补40%)</span></div>
+      </div>
+      <div class="pick-thesis">CPO光互连+激光器双瓶颈龙头，订单排到2028，AVGO AI收入+245%验证需求，22x远期P/E仍在5年均值下方属错杀</div>
+      <div class="pick-reason"><span class="reason-icon">✓</span> 高于入场区 1.5%，等回踩</div>
+      
+    <details class="reasoning">
+      <summary>🔬 为什么这只票（5 层思考漏斗）</summary>
+      <div class="reasoning-body">
+        <div class="layer-row"><span class="layer-tag">L1 催化剂</span><span>AVGO AI半导体收入同比+245%证伪AI放缓叙事，光互连需求确认</span></div>
+        <div class="layer-row"><span class="layer-tag">L2 供应链节点</span><span>CPO 800G/1.6T光模块与激光器瓶颈，订单能见度到2028</span></div>
+        <div class="layer-section"><span class="layer-tag">L3 7 维度打分</span><div class="scorecard"><div class="score-avg">总分 <strong>7.7</strong> / 10</div><div class="score-row"><span class="score-label">产能/需求剪刀差</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div><div class="score-row"><span class="score-label">替代难度</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div><div class="score-row"><span class="score-label">估值安全垫</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">财务质量</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">技术形态</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">期权链流动性</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">反向关注度</span><span class="score-track"><span class="score-fill" style="width:60%;background:var(--watch)"></span></span><span class="score-val">6</span></div></div></div>
+        <div class="layer-row"><span class="layer-tag">L4 社交信号</span><span>Serenity未取到；卖方27位覆盖偏密，散户情绪冷淡近底部</span></div>
+        <div class="layer-row"><span class="layer-tag">L5 期权结构</span><span>宏观波动高不裸卖put，正股分批更稳</span></div>
+        <div class="layer-row failure"><span class="layer-tag">⚠ 失败信号</span><span>若错，最先在COHR每日收盘价跌破$224且LITE/AAOI同步收跌上看到</span></div>
+      </div>
+    </details>
+    
+    </article>
+    
+    <article class="pick-card verdict-watch">
+      <div class="pick-ribbon">WATCH</div>
+      <div class="pick-head">
+        <div>
+          <div class="ticker">$MU</div>
+          <div class="direction">LONG</div>
+        </div>
+        <div class="price-block">
+          <div class="price">$756.75</div>
+          <div class="change up">+7.13%</div>
+        </div>
+      </div>
+      <div class="pick-trend">
+        <svg viewBox="0 0 140 40" width="140" height="40" xmlns="http://www.w3.org/2000/svg" class="sparkline"><path d="M 0.0,32.9 L 35.0,38.0 L 70.0,8.9 L 105.0,20.5 L 140.0,2.0 L 140,40 L 0,40 Z" fill="#B45309" fill-opacity="0.08"/><path d="M 0.0,32.9 L 35.0,38.0 L 70.0,8.9 L 105.0,20.5 L 140.0,2.0" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="trend-label">5日 +11.6%</div>
+      </div>
+      
+    <div class="zone-bar-wrap">
+      <div class="zone-bar">
+        <div class="zone-entry" style="left:27.3%;width:7.7%" title="入场区 $735-$752"></div>
+        <div class="marker stop" style="left:6.9%" title="止损 $690.0"></div><div class="marker-label stop-label" style="left:6.9%">stop $690</div><div class="marker target" style="left:93.1%" title="止盈 $880.0"></div><div class="marker-label target-label" style="left:93.1%">target $880</div><div class="marker current" style="left:37.2%" title="当前 $756.75"></div><div class="marker-label current-label" style="left:37.2%">$756.75</div>
+      </div>
+    </div>
+    
+      <div class="pick-meta">
+        <div class="meta-row"><span class="meta-key">入场区间</span><span class="meta-val">735.00-752.00</span></div>
+        <div class="meta-row"><span class="meta-key">结构</span><span class="meta-val">正股(财报前建60%余下财报确认后补)</span></div>
+      </div>
+      <div class="pick-thesis">HBM3E/HBM4寡头产能瓶颈最强，距高点跌36%估值到低位，下周财报是HBM链验证窗口</div>
+      <div class="pick-reason"><span class="reason-icon">✓</span> 高于入场区 0.6%，等回踩</div>
+      
+    <details class="reasoning">
+      <summary>🔬 为什么这只票（5 层思考漏斗）</summary>
+      <div class="reasoning-body">
+        <div class="layer-row"><span class="layer-tag">L1 催化剂</span><span>下周MU与Oracle财报，HBM涨价链最关键的验证事件</span></div>
+        <div class="layer-row"><span class="layer-tag">L2 供应链节点</span><span>HBM3E/HBM4内存，与CoWoS强绑定的AI算力核心瓶颈</span></div>
+        <div class="layer-section"><span class="layer-tag">L3 7 维度打分</span><div class="scorecard"><div class="score-avg">总分 <strong>8.3</strong> / 10</div><div class="score-row"><span class="score-label">产能/需求剪刀差</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div><div class="score-row"><span class="score-label">替代难度</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">估值安全垫</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div><div class="score-row"><span class="score-label">财务质量</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div><div class="score-row"><span class="score-label">技术形态</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">期权链流动性</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">反向关注度</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div></div></div>
+        <div class="layer-row"><span class="layer-tag">L4 社交信号</span><span>景气分歧大但估值杀到位，机构为财报前观望</span></div>
+        <div class="layer-row"><span class="layer-tag">L5 期权结构</span><span>HBM趋势确定以正股为主，财报前不满仓</span></div>
+        <div class="layer-row failure"><span class="layer-tag">⚠ 失败信号</span><span>若错，最先在MU财报HBM指引/下季毛利率环比下滑或HBM未提价上看到</span></div>
+      </div>
+    </details>
+    
+    </article>
+    
+    <article class="pick-card verdict-watch">
+      <div class="pick-ribbon">WATCH</div>
+      <div class="pick-head">
+        <div>
+          <div class="ticker">$LITE</div>
+          <div class="direction">LONG</div>
+        </div>
+        <div class="price-block">
+          <div class="price">$574.78</div>
+          <div class="change up">+5.35%</div>
+        </div>
+      </div>
+      <div class="pick-trend">
+        <svg viewBox="0 0 140 40" width="140" height="40" xmlns="http://www.w3.org/2000/svg" class="sparkline"><path d="M 0.0,38.0 L 35.0,32.1 L 70.0,2.0 L 105.0,37.6 L 140.0,11.3 L 140,40 L 0,40 Z" fill="#B45309" fill-opacity="0.08"/><path d="M 0.0,38.0 L 35.0,32.1 L 70.0,2.0 L 105.0,37.6 L 140.0,11.3" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="trend-label">5日 +4.1%</div>
+      </div>
+      
+    <div class="zone-bar-wrap">
+      <div class="zone-bar">
+        <div class="zone-entry" style="left:26.5%;width:8.3%" title="入场区 $548-$562"></div>
+        <div class="marker stop" style="left:6.9%" title="止损 $515.0"></div><div class="marker-label stop-label" style="left:6.9%">stop $515</div><div class="marker target" style="left:93.1%" title="止盈 $660.0"></div><div class="marker-label target-label" style="left:93.1%">target $660</div><div class="marker current" style="left:42.4%" title="当前 $574.78"></div><div class="marker-label current-label" style="left:42.4%">$574.78</div>
+      </div>
+    </div>
+    
+      <div class="pick-meta">
+        <div class="meta-row"><span class="meta-key">入场区间</span><span class="meta-val">548.00-562.00</span></div>
+        <div class="meta-row"><span class="meta-key">结构</span><span class="meta-val">正股或SellPut$520/30Δ</span></div>
+      </div>
+      <div class="pick-thesis">800G/1.6T光模块+激光器瓶颈龙头，6个月跌38%情绪触底，AVGO财报驱动板块反弹</div>
+      <div class="pick-reason"><span class="reason-icon">✓</span> 高于入场区 2.3%，等回踩</div>
+      
+    <details class="reasoning">
+      <summary>🔬 为什么这只票（5 层思考漏斗）</summary>
+      <div class="reasoning-body">
+        <div class="layer-row"><span class="layer-tag">L1 催化剂</span><span>AVGO AI+245%点燃光通讯超跌反弹，同板块COHR领涨</span></div>
+        <div class="layer-row"><span class="layer-tag">L2 供应链节点</span><span>800G/1.6T光模块与激光器，CPO关键器件</span></div>
+        <div class="layer-section"><span class="layer-tag">L3 7 维度打分</span><div class="scorecard"><div class="score-avg">总分 <strong>7.1</strong> / 10</div><div class="score-row"><span class="score-label">产能/需求剪刀差</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">替代难度</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">估值安全垫</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">财务质量</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">技术形态</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">期权链流动性</span><span class="score-track"><span class="score-fill" style="width:60%;background:var(--watch)"></span></span><span class="score-val">6</span></div><div class="score-row"><span class="score-label">反向关注度</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div></div></div>
+        <div class="layer-row"><span class="layer-tag">L4 社交信号</span><span>Zacks密集追问该不该割肉=情绪底部特征，覆盖偏多</span></div>
+        <div class="layer-row"><span class="layer-tag">L5 期权结构</span><span>SellPut30Δ收权利金，愿被行权接货</span></div>
+        <div class="layer-row failure"><span class="layer-tag">⚠ 失败信号</span><span>若错，最先在LITE相对COHR连续跑输超8%上看到</span></div>
+      </div>
+    </details>
+    
+    </article>
+    
+    <article class="pick-card verdict-watch">
+      <div class="pick-ribbon">WATCH</div>
+      <div class="pick-head">
+        <div>
+          <div class="ticker">$AXTI</div>
+          <div class="direction">LONG</div>
+        </div>
+        <div class="price-block">
+          <div class="price">$33.66</div>
+          <div class="change up">+4.73%</div>
+        </div>
+      </div>
+      <div class="pick-trend">
+        <svg viewBox="0 0 140 40" width="140" height="40" xmlns="http://www.w3.org/2000/svg" class="sparkline"><path d="M 0.0,18.6 L 35.0,25.3 L 70.0,2.0 L 105.0,38.0 L 140.0,19.7 L 140,40 L 0,40 Z" fill="#B45309" fill-opacity="0.08"/><path d="M 0.0,18.6 L 35.0,25.3 L 70.0,2.0 L 105.0,38.0 L 140.0,19.7" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="trend-label">5日 -0.2%</div>
+      </div>
+      
+    <div class="zone-bar-wrap">
+      <div class="zone-bar">
+        <div class="zone-entry" style="left:24.7%;width:5.9%" title="入场区 $32.5-$33.5"></div>
+        <div class="marker stop" style="left:6.9%" title="止损 $29.5"></div><div class="marker-label stop-label" style="left:6.9%">stop $29.5</div><div class="marker target" style="left:93.1%" title="止盈 $44.0"></div><div class="marker-label target-label" style="left:93.1%">target $44</div><div class="marker current" style="left:31.6%" title="当前 $33.66"></div><div class="marker-label current-label" style="left:31.6%">$33.66</div>
+      </div>
+    </div>
+    
+      <div class="pick-meta">
+        <div class="meta-row"><span class="meta-key">入场区间</span><span class="meta-val">32.50-33.50</span></div>
+        <div class="meta-row"><span class="meta-key">结构</span><span class="meta-val">正股小仓限价分笔(禁用期权)</span></div>
+      </div>
+      <div class="pick-thesis">7N高纯铟镓锗+InP衬底西方唯一规模化供应商，中国管制受益，非基本面暴跌至6月低位但瓶颈逻辑无损</div>
+      <div class="pick-reason"><span class="reason-icon">✓</span> 高于入场区 0.5%，等回踩</div>
+      
+    <details class="reasoning">
+      <summary>🔬 为什么这只票（5 层思考漏斗）</summary>
+      <div class="reasoning-body">
+        <div class="layer-row"><span class="layer-tag">L1 催化剂</span><span>中国AI芯片管制议题升温，关键金属供应链安全利好</span></div>
+        <div class="layer-row"><span class="layer-tag">L2 供应链节点</span><span>7N高纯铟/镓/锗与InP衬底，CPO激光器上游卡脖子</span></div>
+        <div class="layer-section"><span class="layer-tag">L3 7 维度打分</span><div class="scorecard"><div class="score-avg">总分 <strong>6.6</strong> / 10</div><div class="score-row"><span class="score-label">产能/需求剪刀差</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">替代难度</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div><div class="score-row"><span class="score-label">估值安全垫</span><span class="score-track"><span class="score-fill" style="width:60%;background:var(--watch)"></span></span><span class="score-val">6</span></div><div class="score-row"><span class="score-label">财务质量</span><span class="score-track"><span class="score-fill" style="width:60%;background:var(--watch)"></span></span><span class="score-val">6</span></div><div class="score-row"><span class="score-label">技术形态</span><span class="score-track"><span class="score-fill" style="width:50%;background:var(--watch)"></span></span><span class="score-val">5</span></div><div class="score-row"><span class="score-label">期权链流动性</span><span class="score-track"><span class="score-fill" style="width:30%;background:var(--avoid)"></span></span><span class="score-val">3</span></div><div class="score-row"><span class="score-label">反向关注度</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div></div></div>
+        <div class="layer-row"><span class="layer-tag">L4 社交信号</span><span>无人关注+散户冷淡+瓶颈强，逆向加分但流动性薄</span></div>
+        <div class="layer-row"><span class="layer-tag">L5 期权结构</span><span>流动性薄禁用期权，仅正股小仓</span></div>
+        <div class="layer-row failure"><span class="layer-tag">⚠ 失败信号</span><span>若错，最先在AXTI收盘跌破$29.5且量能放大30%上看到</span></div>
+      </div>
+    </details>
+    
+    </article>
+    </div>
+  </section>
+  
+    <section class="section">
+      <h2>📰 最新新闻</h2>
+      <div class="news-grid"><div class="news-card"><h3>$COHR</h3><ul><li><a href="https://www.tikr.com/blog/coherent-soars-5-as-broadcom-ceo-says-ai-chip-revenue-increased-245-year-over-year?ref=yahoofinance&amp;tlnk=yf-261211-9x4fvmmj" target="_blank" rel="noopener">Coherent Soars 5% as Broadcom CEO Says AI Chip Revenue “Increased 245% Year-Over-Year”</a> <span class="news-pub">TIKR</span></li><li><a href="https://finance.yahoo.com/markets/stocks/articles/aaoi-stock-dips-80-past-164500294.html" target="_blank" rel="noopener">AAOI Stock Dips 80% in the Past 6 Months: Should You Buy, Sell or Hold?</a> <span class="news-pub">Zacks</span></li><li><a href="https://247wallst.com/investing/2026/12/11/cienas-45-6-month-downturn-the-2nd-largest-u-s-bank-predicts-135-returns-in-the-next-12-months/" target="_blank" rel="noopener">Ciena’s 45% 6-Month Downturn: The 2nd Largest U.S. Bank Predicts 135% Returns in the Next 12 Months</a> <span class="news-pub">24/7 Wall St.</span></li></ul></div><div class="news-card"><h3>$MU</h3><ul><li><a href="https://finance.yahoo.com/markets/stocks/articles/investing-com-stocks-watch-week-033415943.html" target="_blank" rel="noopener">Investing.com’s stocks to watch in the week ahead: December 14–18, 2026</a> <span class="news-pub">Investing.com</span></li><li><a href="https://www.barrons.com/articles/stocks-today-review-preview-f3a87f46?siteid=yhoof2&amp;yptr=yahoo" target="_blank" rel="noopener">Review &amp; Preview: Baby Bounce</a> <span class="news-pub">Barrons.com</span></li><li><a href="https://www.fool.com/investing/2026/12/11/micron-is-down-36-from-its-high-history-suggests-a-5000-investment-now-will-be-worth-this-much-by-the-end-of-2027/" target="_blank" rel="noopener">Micron Is Down 36% From Its High. History Suggests a $5,000 Investment Now Will Be Worth This Much by the End of 2027.</a> <span class="news-pub">Motley Fool</span></li></ul></div><div class="news-card"><h3>$LITE</h3><ul><li><a href="https://finance.yahoo.com/technology/ai/articles/marvell-technology-mrvl-tests-ai-211357128.html" target="_blank" rel="noopener">Marvell Technology (MRVL) Tests Its AI Story On A Valuation That Still Looks Cheap</a> <span class="news-pub">Simply Wall St.</span></li><li><a href="https://www.tikr.com/blog/coherent-soars-5-as-broadcom-ceo-says-ai-chip-revenue-increased-245-year-over-year?ref=yahoofinance&amp;tlnk=yf-261211-9x4fvmmj" target="_blank" rel="noopener">Coherent Soars 5% as Broadcom CEO Says AI Chip Revenue “Increased 245% Year-Over-Year”</a> <span class="news-pub">TIKR</span></li><li><a href="https://finance.yahoo.com/markets/stocks/articles/hold-fold-lite-stock-38-164800293.html" target="_blank" rel="noopener">Should You Hold or Fold LITE Stock After a 38% Decline in 6 Months?</a> <span class="news-pub">Zacks</span></li></ul></div><div class="news-card"><h3>$AXTI</h3><ul><li><a href="https://finance.yahoo.com/technology/articles/axts-integrated-supply-chain-strengthen-132500911.html" target="_blank" rel="noopener">Can AXT&#x27;s Integrated Supply Chain Strengthen Its Competitive Edge?</a> <span class="news-pub">Zacks</span></li><li><a href="https://finance.yahoo.com/technology/ai/articles/top-3-automation-stocks-earnings-061258853.html" target="_blank" rel="noopener">Top 3 Automation Stocks With Earnings Growth Over 49% To Watch</a> <span class="news-pub">Simply Wall St.</span></li><li><a href="https://www.fool.com/earnings/takeaways/2026/12/06/axt-3-key-takeaways-for-long-term-investors/" target="_blank" rel="noopener">AXT: 3 Key Takeaways for Long-Term Investors</a> <span class="news-pub">Motley Fool</span></li></ul></div></div>
+    </section>
+    
+  
+    <section class="section">
+      <h2>🛡️ 红队审计（按严重级别分级）</h2>
+      <div class="findings"><div class="finding finding-warning" style="border-left-color:var(--watch);background:var(--watch-soft)"><div class="finding-head"><span class="finding-sev">⚠️ WARNING</span><span class="finding-cat">RISK_BUDGET</span><span class="finding-tickers">$COHR, $MU, $LITE, $AXTI</span><span class="finding-source">🤖 LLM</span></div><div class="finding-title"><strong>四只票实为同一AI硬件因子，36%隐性集中</strong></div><div class="finding-detail">Layer 5 把敞口拆成 CPO 19%（COHR+LITE）+ AI/HBM 12%（MU）+ Critical Minerals 5%（AXTI），并称『三个 sector 各自独立不超限』。但这四只都是 AI 光互连/HBM/半导体供应链同一 beta——都吃 AI capex 这一条叙事。AVGO 一个催化把四只一起拉起、一个 OpenAI capex 下修传闻就能把四只一起打下去。用『CPO / AI-HBM / 关键金属』标签拆分，使声明口径形式上 ≤35%，但真实相关性因子敞口约 36%，是一笔杠杆化的 AI 硬件多头，而非四个独立押注。硬规则按声明标签已过，故不阻断，但用户需按『单因子 36%』而非『每块≤35%』来理解风险。</div><div class="finding-action">→ 把 COHR+MU+LITE 视作一个 AI 硬件篮子，合计上限自行压到 25–28% 以内；AXTI 视为同一因子的高 beta 卫星，不要当独立分散。</div></div><div class="finding finding-warning" style="border-left-color:var(--watch);background:var(--watch-soft)"><div class="finding-head"><span class="finding-sev">⚠️ WARNING</span><span class="finding-cat">THESIS_WEAKNESS</span><span class="finding-tickers">$COHR</span><span class="finding-source">🤖 LLM</span></div><div class="finding-title"><strong>COHR『订单排到2028』是软证据，反方漏掉最可能失败路径</strong></div><div class="finding-detail">① 论点核心是『订单已排到 2028 年』+『分析师 FY2028 EPS $5.61→$15.75』，但 backlog 可取消、非锁定收入，报告反方只写了『OpenAI capex 下修』和『Fed 加息杀估值』两条，没提最直接的证伪路径：backlog 取消/推迟、大客户（NVIDIA 等）自研或转单、中国光模块厂（中际旭创类）价格竞争挤压。这些才是『订单能见度』这类论点最常崩的地方。把 2028 远期的 EPS 近 3 倍增长当作已知事实而非乐观情景，是把论点建在不可证伪的远期假设上。</div><div class="finding-action">→ 把『2028 订单』降级为情景假设；加一条失败信号：COHR 下季 backlog/RPO 环比不再增长或毛利率指引下修即视为论点受损。</div></div><div class="finding finding-warning" style="border-left-color:var(--watch);background:var(--watch-soft)"><div class="finding-head"><span class="finding-sev">⚠️ WARNING</span><span class="finding-cat">THESIS_WEAKNESS</span><span class="finding-tickers">$AXTI</span><span class="finding-source">🤖 LLM</span></div><div class="finding-title"><strong>AXTI『中国管制受益』可能是双刃，反方未覆盖</strong></div><div class="finding-detail">④ 把 AXTI 定性为『7N 高纯铟/镓/锗 + InP 衬底西方唯一规模化供应商，中国出口管制下的核心受益标的』，反方只写了『管制边际放松』和『流动性薄插针』。但 AXTI 的产能与营收有相当大比例在中国/对华链条，若中国反制（限制外资子公司出口、审批延迟、对在华产线施压），『管制』对它是成本而非纯利好——这条反向逻辑完全缺失。另外『西方唯一规模化供应商』是强断言，报告未给来源；住友/JX 等也存在，『唯一』若被证伪则整个替代性评分(9)站不住。</div><div class="finding-action">→ 补查 AXTI 的中国营收/产线占比与在华子公司结构；把『唯一』改成『主要』并给来源，否则 substitutability=9 的分要下调。</div></div><div class="finding finding-warning" style="border-left-color:var(--watch);background:var(--watch-soft)"><div class="finding-head"><span class="finding-sev">⚠️ WARNING</span><span class="finding-cat">THESIS_WEAKNESS</span><span class="finding-tickers">$MU</span><span class="finding-source">🤖 LLM</span></div><div class="finding-title"><strong>MU财报前建60%，止损无法覆盖跳空</strong></div><div class="finding-detail">② 明说『下周 MU 财报是本周期 HBM 链最重要验证事件』且『财报日裸多风险大（故财报前只建 60%）』，但止损 $690 是收盘价确认制——财报若 gap 下 -15%（$756→约$643），开盘已在止损下方，实际成交远差于 $690，8% 的『财报前波动缓冲』挡不住跳空。这本质上是一笔押注二元事件的仓位，报告用『建60%』缓和但没有对跳空风险定价，也没有『财报前减到多少/是否对冲』的硬约束。</div><div class="finding-action">→ 财报前把 MU 敞口压到能承受 -20% gap 的水平（例如 ≤6–8%），或财报前买入保护性 put 锁定下方，而不是靠 $690 收盘止损。</div></div><div class="finding finding-warning" style="border-left-color:var(--watch);background:var(--watch-soft)"><div class="finding-head"><span class="finding-sev">⚠️ WARNING</span><span class="finding-cat">BLIND_SPOT</span><span class="finding-tickers">全部</span><span class="finding-source">🤖 LLM</span></div><div class="finding-title"><strong>鹰派Fed当天的超跌反弹＝接飞刀，内部叙事冲突未解</strong></div><div class="finding-detail">Layer 1 催化剂②自己写『Fed 加息 25bp → 高估值成长股杀估值』，却又把今日定义为『Layer 1 催化剂驱动的板块主升浪』并满配四只久期最长的成长股。同时同一份报告里既引『OpenAI 内部收入不达标的传闻』又用『AVGO +245% 证伪 AI 放缓』——AI 需求到底证伪没证伪，报告没解决这个矛盾，直接选了乐观解读。在鹰派宏观冲击次日、仅凭一个财报把『一日 V 型反弹』当作趋势起点，最可能的失败路径是 dead-cat bounce，这条未被列为风险。</div><div class="finding-action">→ 把四只都定位为『反弹交易』而非『主升浪建仓』：仓位减半、目标位下调，并明确『若 3 日内不能站稳反弹高点则视为反弹失败』的退出条件。</div></div><div class="finding finding-warning" style="border-left-color:var(--watch);background:var(--watch-soft)"><div class="finding-head"><span class="finding-sev">⚠️ WARNING</span><span class="finding-cat">FAILURE_SIGNAL</span><span class="finding-tickers">$COHR, $LITE</span><span class="finding-source">🤖 LLM</span></div><div class="finding-title"><strong>COHR/LITE失败信号含未量化条件</strong></div><div class="finding-detail">COHR 失败信号『收盘跌破 $224 且同板块 LITE/AAOI 同步收跌』——『同步收跌』没有阈值（跌 1% 还是 3%？），实操无法机械触发。LITE『相对强弱 vs COHR 连续跑输超 8%』——『连续』几天未定义（2 日还是 5 日？），且相对强弱用哪个基准也没说。其余两只（MU 看财报指引、AXTI 看跌$29.5+量能+30%）是可量化/可日监控的，唯独 COHR/LITE 这条不够硬。</div><div class="finding-action">→ 改为可执行阈值：COHR『收盘 &lt;$224 且 LITE 当日跌幅 &gt;3%』；LITE『连续 3 个交易日 LITE 相对 COHR 累计跑输 &gt;8%』。</div></div><div class="finding finding-info" style="border-left-color:var(--text-dim);background:#F1F0EB"><div class="finding-head"><span class="finding-sev">ℹ INFO</span><span class="finding-cat">THESIS_WEAKNESS</span><span class="finding-tickers">$COHR</span><span class="finding-source">🤖 LLM</span></div><div class="finding-title"><strong>COHR估值数学自相矛盾</strong></div><div class="finding-detail">①称『远期 P/E 约 22 倍』，又给『FY2028 EPS 从 $5.61 升至 $15.75』。以现价 $255.83 计：$255.83/$15.75 ≈ 16.2x，而非 22x；若 22x 成立则对应 EPS≈$11.6，与 $15.75 不符。『错杀』的核心估值论据到底锚定哪个 EPS、哪个财年不清，影响『22x 仍便宜』这一结论的可信度。</div><div class="finding-action">→ 明确 22x 对应的是哪一年 EPS（NTM 还是 FY2028），把估值锚定口径写死，别混用。</div></div><div class="finding finding-info" style="border-left-color:var(--text-dim);background:#F1F0EB"><div class="finding-head"><span class="finding-sev">ℹ INFO</span><span class="finding-cat">DATA_LIMITATION</span><span class="finding-tickers">全部</span><span class="finding-source">🤖 LLM</span></div><div class="finding-title"><strong>价格与关键数据无来源、且与常识量级偏离</strong></div><div class="finding-detail">报告引用的关键数字（AVGO AI 半导体收入 $223 亿 +245%、TIKR『27 位分析师覆盖』、MU $756.75、LITE $574.78、COHR $255.83）均未给任何 URL 或可复核出处。其中 MU/LITE 的价格量级与公开参考市场价偏离很大（MU 公开价约百元级、LITE 约百元级），无法判断是模拟数据还是编造。Serenity 四个查询全空已在报告中如实披露（这点没问题），但由此 Layer 4 的社交结论是『新闻流推断』而非数据，不应被当作已验证信号。这是系统/工具取不到数据的问题，不阻断下单，但所有 R:R 计算建立在无法复核的价格上。</div><div class="finding-action">→ 下单前用实时行情复核这四个现价/入场/止损点位；把 AVGO、分析师覆盖等关键数字补上可点击来源，否则以『未经验证』对待。</div></div><div class="finding finding-info" style="border-left-color:var(--text-dim);background:#F1F0EB"><div class="finding-head"><span class="finding-sev">ℹ INFO</span><span class="finding-cat">DATA_LIMITATION</span><span class="finding-tickers">全部</span><span class="finding-source">🤖 LLM</span></div><div class="finding-title"><strong>日期星期自相矛盾</strong></div><div class="finding-detail">Layer 1 写『12/12 周一，承接 12/11 周五』，且 JSON scan_date=2026-12-12。但 12/11 若是周五，则 12/12 应为周六，不可能是周一；且 2026-12-12 实际是周六。日期/星期口径内部矛盾，削弱整段宏观叙事（Fed 时点、AVGO 财报日、下周财报窗口）的时间线可信度。</div><div class="finding-action">→ 核对扫描真实日期，用真实交易日历重排『周五抛售→周一反弹』的因果链和财报倒计时。</div></div></div>
+    </section>
+    
+  
+    <section class="section">
+      <details class="critic">
+        <summary>🛡️ 红队自审批注（点击展开）</summary>
+        <div class="critic-body"><p>
+```json
+{
+  &quot;findings&quot;: [
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;RISK_BUDGET&quot;,
+      &quot;affected_tickers&quot;: [&quot;$COHR&quot;, &quot;$MU&quot;, &quot;$LITE&quot;, &quot;$AXTI&quot;],
+      &quot;title&quot;: &quot;四只票实为同一AI硬件因子，36%隐性集中&quot;,
+      &quot;detail&quot;: &quot;Layer 5 把敞口拆成 CPO 19%（COHR+LITE）+ AI/HBM 12%（MU）+ Critical Minerals 5%（AXTI），并称『三个 sector 各自独立不超限』。但这四只都是 AI 光互连/HBM/半导体供应链同一 beta——都吃 AI capex 这一条叙事。AVGO 一个催化把四只一起拉起、一个 OpenAI capex 下修传闻就能把四只一起打下去。用『CPO / AI-HBM / 关键金属』标签拆分，使声明口径形式上 ≤35%，但真实相关性因子敞口约 36%，是一笔杠杆化的 AI 硬件多头，而非四个独立押注。硬规则按声明标签已过，故不阻断，但用户需按『单因子 36%』而非『每块≤35%』来理解风险。&quot;
+    ,
+      &quot;actionable&quot;: &quot;把 COHR+MU+LITE 视作一个 AI 硬件篮子，合计上限自行压到 25–28% 以内；AXTI 视为同一因子的高 beta 卫星，不要当独立分散。&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;THESIS_WEAKNESS&quot;,
+      &quot;affected_tickers&quot;: [&quot;$COHR&quot;],
+      &quot;title&quot;: &quot;COHR『订单排到2028』是软证据，反方漏掉最可能失败路径&quot;,
+      &quot;detail&quot;: &quot;① 论点核心是『订单已排到 2028 年』+『分析师 FY2028 EPS $5.61→$15.75』，但 backlog 可取消、非锁定收入，报告反方只写了『OpenAI capex 下修』和『Fed 加息杀估值』两条，没提最直接的证伪路径：backlog 取消/推迟、大客户（NVIDIA 等）自研或转单、中国光模块厂（中际旭创类）价格竞争挤压。这些才是『订单能见度』这类论点最常崩的地方。把 2028 远期的 EPS 近 3 倍增长当作已知事实而非乐观情景，是把论点建在不可证伪的远期假设上。&quot;
+    ,
+      &quot;actionable&quot;: &quot;把『2028 订单』降级为情景假设；加一条失败信号：COHR 下季 backlog/RPO 环比不再增长或毛利率指引下修即视为论点受损。&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;THESIS_WEAKNESS&quot;,
+      &quot;affected_tickers&quot;: [&quot;$AXTI&quot;],
+      &quot;title&quot;: &quot;AXTI『中国管制受益』可能是双刃，反方未覆盖&quot;,
+      &quot;detail&quot;: &quot;④ 把 AXTI 定性为『7N 高纯铟/镓/锗 + InP 衬底西方唯一规模化供应商，中国出口管制下的核心受益标的』，反方只写了『管制边际放松』和『流动性薄插针』。但 AXTI 的产能与营收有相当大比例在中国/对华链条，若中国反制（限制外资子公司出口、审批延迟、对在华产线施压），『管制』对它是成本而非纯利好——这条反向逻辑完全缺失。另外『西方唯一规模化供应商』是强断言，报告未给来源；住友/JX 等也存在，『唯一』若被证伪则整个替代性评分(9)站不住。&quot;
+    ,
+      &quot;actionable&quot;: &quot;补查 AXTI 的中国营收/产线占比与在华子公司结构；把『唯一』改成『主要』并给来源，否则 substitutability=9 的分要下调。&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;THESIS_WEAKNESS&quot;,
+      &quot;affected_tickers&quot;: [&quot;$MU&quot;],
+      &quot;title&quot;: &quot;MU财报前建60%，止损无法覆盖跳空&quot;,
+      &quot;detail&quot;: &quot;② 明说『下周 MU 财报是本周期 HBM 链最重要验证事件』且『财报日裸多风险大（故财报前只建 60%）』，但止损 $690 是收盘价确认制——财报若 gap 下 -15%（$756→约$643），开盘已在止损下方，实际成交远差于 $690，8% 的『财报前波动缓冲』挡不住跳空。这本质上是一笔押注二元事件的仓位，报告用『建60%』缓和但没有对跳空风险定价，也没有『财报前减到多少/是否对冲』的硬约束。&quot;
+    ,
+      &quot;actionable&quot;: &quot;财报前把 MU 敞口压到能承受 -20% gap 的水平（例如 ≤6–8%），或财报前买入保护性 put 锁定下方，而不是靠 $690 收盘止损。&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;BLIND_SPOT&quot;,
+      &quot;affected_tickers&quot;: [&quot;*&quot;],
+      &quot;title&quot;: &quot;鹰派Fed当天的超跌反弹＝接飞刀，内部叙事冲突未解&quot;,
+      &quot;detail&quot;: &quot;Layer 1 催化剂②自己写『Fed 加息 25bp → 高估值成长股杀估值』，却又把今日定义为『Layer 1 催化剂驱动的板块主升浪』并满配四只久期最长的成长股。同时同一份报告里既引『OpenAI 内部收入不达标的传闻』又用『AVGO +245% 证伪 AI 放缓』——AI 需求到底证伪没证伪，报告没解决这个矛盾，直接选了乐观解读。在鹰派宏观冲击次日、仅凭一个财报把『一日 V 型反弹』当作趋势起点，最可能的失败路径是 dead-cat bounce，这条未被列为风险。&quot;
+    ,
+      &quot;actionable&quot;: &quot;把四只都定位为『反弹交易』而非『主升浪建仓』：仓位减半、目标位下调，并明确『若 3 日内不能站稳反弹高点则视为反弹失败』的退出条件。&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;FAILURE_SIGNAL&quot;,
+      &quot;affected_tickers&quot;: [&quot;$COHR&quot;, &quot;$LITE&quot;],
+      &quot;title&quot;: &quot;COHR/LITE失败信号含未量化条件&quot;,
+      &quot;detail&quot;: &quot;COHR 失败信号『收盘跌破 $224 且同板块 LITE/AAOI 同步收跌』——『同步收跌』没有阈值（跌 1% 还是 3%？），实操无法机械触发。LITE『相对强弱 vs COHR 连续跑输超 8%』——『连续』几天未定义（2 日还是 5 日？），且相对强弱用哪个基准也没说。其余两只（MU 看财报指引、AXTI 看跌$29.5+量能+30%）是可量化/可日监控的，唯独 COHR/LITE 这条不够硬。&quot;
+    ,
+      &quot;actionable&quot;: &quot;改为可执行阈值：COHR『收盘 &lt;$224 且 LITE 当日跌幅 &gt;3%』；LITE『连续 3 个交易日 LITE 相对 COHR 累计跑输 &gt;8%』。&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;INFO&quot;,
+      &quot;category&quot;: &quot;THESIS_WEAKNESS&quot;,
+      &quot;affected_tickers&quot;: [&quot;$COHR&quot;],
+      &quot;title&quot;: &quot;COHR估值数学自相矛盾&quot;,
+      &quot;detail&quot;: &quot;①称『远期 P/E 约 22 倍』，又给『FY2028 EPS 从 $5.61 升至 $15.75』。以现价 $255.83 计：$255.83/$15.75 ≈ 16.2x，而非 22x；若 22x 成立则对应 EPS≈$11.6，与 $15.75 不符。『错杀』的核心估值论据到底锚定哪个 EPS、哪个财年不清，影响『22x 仍便宜』这一结论的可信度。&quot;
+    ,
+      &quot;actionable&quot;: &quot;明确 22x 对应的是哪一年 EPS（NTM 还是 FY2028），把估值锚定口径写死，别混用。&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;INFO&quot;,
+      &quot;category&quot;: &quot;DATA_LIMITATION&quot;,
+      &quot;affected_tickers&quot;: [&quot;*&quot;],
+      &quot;title&quot;: &quot;价格与关键数据无来源、且与常识量级偏离&quot;,
+      &quot;detail&quot;: &quot;报告引用的关键数字（AVGO AI 半导体收入 $223 亿 +245%、TIKR『27 位分析师覆盖』、MU $756.75、LITE $574.78、COHR $255.83）均未给任何 URL 或可复核出处。其中 MU/LITE 的价格量级与公开参考市场价偏离很大（MU 公开价约百元级、LITE 约百元级），无法判断是模拟数据还是编造。Serenity 四个查询全空已在报告中如实披露（这点没问题），但由此 Layer 4 的社交结论是『新闻流推断』而非数据，不应被当作已验证信号。这是系统/工具取不到数据的问题，不阻断下单，但所有 R:R 计算建立在无法复核的价格上。&quot;
+    ,
+      &quot;actionable&quot;: &quot;下单前用实时行情复核这四个现价/入场/止损点位；把 AVGO、分析师覆盖等关键数字补上可点击来源，否则以『未经验证』对待。&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;INFO&quot;,
+      &quot;category&quot;: &quot;DATA_LIMITATION&quot;,
+      &quot;affected_tickers&quot;: [&quot;*&quot;],
+      &quot;title&quot;: &quot;日期星期自相矛盾&quot;,
+      &quot;detail&quot;: &quot;Layer 1 写『12/12 周一，承接 12/11 周五』，且 JSON scan_date=2026-12-12。但 12/11 若是周五，则 12/12 应为周六，不可能是周一；且 2026-12-12 实际是周六。日期/星期口径内部矛盾，削弱整段宏观叙事（Fed 时点、AVGO 财报日、下周财报窗口）的时间线可信度。&quot;
+    ,
+      &quot;actionable&quot;: &quot;核对扫描真实日期，用真实交易日历重排『周五抛售→周一反弹』的因果链和财报倒计时。&quot;
+    }
+  ],
+  &quot;overall_verdict&quot;: &quot;PROCEED_WITH_CAUTION&quot;
+}
+```</p><p></p><p><strong>总体：可下单，但要当成&quot;反弹交易&quot;而非&quot;主升浪建仓&quot;。</strong> 没有触犯硬规则、没有可证伪的硬数据打脸、没有财务爆雷信号，所以不给 BLOCKER，verdict 为 `PROCEED_WITH_CAUTION`。</p><p><strong>最该警觉的三件事：</strong></p><p>1. <strong>隐性 36% 单因子集中（最实质的风险）。</strong> 报告用「CPO / AI-HBM / 关键金属」三个标签把 36% 拆成各自 ≤35%，形式合规，但 COHR/MU/LITE/AXTI 吃的是同一条 AI capex 叙事。AVGO 一个 print 把它们一起拉起来，一个 OpenAI capex 下修传闻就能一起打下去。<strong>这不是四笔独立押注，是一笔杠杆化的 AI 硬件多头。</strong> 建议按篮子当 25–28% 上限来看。</p><p>2. <strong>鹰派 Fed 次日接飞刀。</strong> 报告自己在催化剂②承认&quot;Fed 加息杀高估值成长&quot;，转头把久期最长的四只满配，还把一日 V 型反弹当&quot;主升浪&quot;。同一份报告里&quot;OpenAI 收入不达传闻&quot;和&quot;AVGO +245% 证伪放缓&quot;两个相反信号并存，报告直接选了乐观一方，矛盾没解。最可能的失败路径是 dead-cat bounce，未被列为风险。</p><p>3. <strong>MU 财报前 60% 仓 + 收盘价止损挡不住跳空。</strong> 押二元事件却靠一个 8% 缓冲的收盘止损，gap 一开就穿。要么把敞口压到能扛 -20% gap，要么财报前买 put 对冲。</p><p><strong>逐票提醒：</strong>
+- <strong>COHR</strong>：核心论据&quot;订单到 2028&quot;是 backlog（可取消、非收入），反方漏掉 backlog 取消/大客户转单/中国厂价格战这些最常崩的点；估值的 22x vs 16x 自相矛盾，需写死 EPS 口径。
+- <strong>AXTI</strong>：把&quot;中国管制=纯受益&quot;当结论，但 AXTI 有相当在华营收/产线，管制可能是双刃；&quot;西方唯一规模化供应商&quot;缺来源，substitutability=9 需复查。
+- <strong>LITE / COHR 失败信号</strong>：含&quot;同步收跌&quot;&quot;连续跑输&quot;等没量化的措辞，实操触发不了，建议改成明确阈值。
+- <strong>AXTI 失败信号</strong>（跌$29.5+量能+30%）和 <strong>MU 事件信号</strong> 写得是可执行/可监控的，这点合格。</p><p><strong>数据真实性：</strong> Serenity 四次全空已如实披露——这个诚实处理是对的。但所有价格（MU $756、LITE $574 等）与公开参考量级明显偏离，且关键数字无 URL，R:R 全建在无法复核的价格上。<strong>下单前务必用实时行情核一遍点位</strong>。另外日期&quot;12/11 周五 + 12/12 周一&quot;内部就不可能，2026-12-12 实为周六，整条宏观时间线需用真实日历重排。</p><p>```json
+{
+  &quot;findings&quot;: [
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;RISK_BUDGET&quot;,
+      &quot;affected_tickers&quot;: [
+        &quot;$COHR&quot;,
+        &quot;$MU&quot;,
+        &quot;$LITE&quot;,
+        &quot;$AXTI&quot;
+      ],
+      &quot;title&quot;: &quot;四只票实为同一AI硬件因子，36%隐性集中&quot;,
+      &quot;detail&quot;: &quot;Layer 5 把敞口拆成 CPO 19%（COHR+LITE）+ AI/HBM 12%（MU）+ Critical Minerals 5%（AXTI），并称『三个 sector 各自独立不超限』。但这四只都是 AI 光互连/HBM/半导体供应链同一 beta——都吃 AI capex 这一条叙事。AVGO 一个催化把四只一起拉起、一个 OpenAI capex 下修传闻就能把四只一起打下去。用『CPO / AI-HBM / 关键金属』标签拆分，使声明口径形式上 ≤35%，但真实相关性因子敞口约 36%，是一笔杠杆化的 AI 硬件多头，而非四个独立押注。硬规则按声明标签已过，故不阻断，但用户需按『单因子 36%』而非『每块≤35%』来理解风险。&quot;,
+      &quot;actionable&quot;: &quot;把 COHR+MU+LITE 视作一个 AI 硬件篮子，合计上限自行压到 25–28% 以内；AXTI 视为同一因子的高 beta 卫星，不要当独立分散。&quot;,
+      &quot;source&quot;: &quot;llm_critic&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;THESIS_WEAKNESS&quot;,
+      &quot;affected_tickers&quot;: [
+        &quot;$COHR&quot;
+      ],
+      &quot;title&quot;: &quot;COHR『订单排到2028』是软证据，反方漏掉最可能失败路径&quot;,
+      &quot;detail&quot;: &quot;① 论点核心是『订单已排到 2028 年』+『分析师 FY2028 EPS $5.61→$15.75』，但 backlog 可取消、非锁定收入，报告反方只写了『OpenAI capex 下修』和『Fed 加息杀估值』两条，没提最直接的证伪路径：backlog 取消/推迟、大客户（NVIDIA 等）自研或转单、中国光模块厂（中际旭创类）价格竞争挤压。这些才是『订单能见度』这类论点最常崩的地方。把 2028 远期的 EPS 近 3 倍增长当作已知事实而非乐观情景，是把论点建在不可证伪的远期假设上。&quot;,
+      &quot;actionable&quot;: &quot;把『2028 订单』降级为情景假设；加一条失败信号：COHR 下季 backlog/RPO 环比不再增长或毛利率指引下修即视为论点受损。&quot;,
+      &quot;source&quot;: &quot;llm_critic&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;THESIS_WEAKNESS&quot;,
+      &quot;affected_tickers&quot;: [
+        &quot;$AXTI&quot;
+      ],
+      &quot;title&quot;: &quot;AXTI『中国管制受益』可能是双刃，反方未覆盖&quot;,
+      &quot;detail&quot;: &quot;④ 把 AXTI 定性为『7N 高纯铟/镓/锗 + InP 衬底西方唯一规模化供应商，中国出口管制下的核心受益标的』，反方只写了『管制边际放松』和『流动性薄插针』。但 AXTI 的产能与营收有相当大比例在中国/对华链条，若中国反制（限制外资子公司出口、审批延迟、对在华产线施压），『管制』对它是成本而非纯利好——这条反向逻辑完全缺失。另外『西方唯一规模化供应商』是强断言，报告未给来源；住友/JX 等也存在，『唯一』若被证伪则整个替代性评分(9)站不住。&quot;,
+      &quot;actionable&quot;: &quot;补查 AXTI 的中国营收/产线占比与在华子公司结构；把『唯一』改成『主要』并给来源，否则 substitutability=9 的分要下调。&quot;,
+      &quot;source&quot;: &quot;llm_critic&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;THESIS_WEAKNESS&quot;,
+      &quot;affected_tickers&quot;: [
+        &quot;$MU&quot;
+      ],
+      &quot;title&quot;: &quot;MU财报前建60%，止损无法覆盖跳空&quot;,
+      &quot;detail&quot;: &quot;② 明说『下周 MU 财报是本周期 HBM 链最重要验证事件』且『财报日裸多风险大（故财报前只建 60%）』，但止损 $690 是收盘价确认制——财报若 gap 下 -15%（$756→约$643），开盘已在止损下方，实际成交远差于 $690，8% 的『财报前波动缓冲』挡不住跳空。这本质上是一笔押注二元事件的仓位，报告用『建60%』缓和但没有对跳空风险定价，也没有『财报前减到多少/是否对冲』的硬约束。&quot;,
+      &quot;actionable&quot;: &quot;财报前把 MU 敞口压到能承受 -20% gap 的水平（例如 ≤6–8%），或财报前买入保护性 put 锁定下方，而不是靠 $690 收盘止损。&quot;,
+      &quot;source&quot;: &quot;llm_critic&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;BLIND_SPOT&quot;,
+      &quot;affected_tickers&quot;: [
+        &quot;*&quot;
+      ],
+      &quot;title&quot;: &quot;鹰派Fed当天的超跌反弹＝接飞刀，内部叙事冲突未解&quot;,
+      &quot;detail&quot;: &quot;Layer 1 催化剂②自己写『Fed 加息 25bp → 高估值成长股杀估值』，却又把今日定义为『Layer 1 催化剂驱动的板块主升浪』并满配四只久期最长的成长股。同时同一份报告里既引『OpenAI 内部收入不达标的传闻』又用『AVGO +245% 证伪 AI 放缓』——AI 需求到底证伪没证伪，报告没解决这个矛盾，直接选了乐观解读。在鹰派宏观冲击次日、仅凭一个财报把『一日 V 型反弹』当作趋势起点，最可能的失败路径是 dead-cat bounce，这条未被列为风险。&quot;,
+      &quot;actionable&quot;: &quot;把四只都定位为『反弹交易』而非『主升浪建仓』：仓位减半、目标位下调，并明确『若 3 日内不能站稳反弹高点则视为反弹失败』的退出条件。&quot;,
+      &quot;source&quot;: &quot;llm_critic&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;FAILURE_SIGNAL&quot;,
+      &quot;affected_tickers&quot;: [
+        &quot;$COHR&quot;,
+        &quot;$LITE&quot;
+      ],
+      &quot;title&quot;: &quot;COHR/LITE失败信号含未量化条件&quot;,
+      &quot;detail&quot;: &quot;COHR 失败信号『收盘跌破 $224 且同板块 LITE/AAOI 同步收跌』——『同步收跌』没有阈值（跌 1% 还是 3%？），实操无法机械触发。LITE『相对强弱 vs COHR 连续跑输超 8%』——『连续』几天未定义（2 日还是 5 日？），且相对强弱用哪个基准也没说。其余两只（MU 看财报指引、AXTI 看跌$29.5+量能+30%）是可量化/可日监控的，唯独 COHR/LITE 这条不够硬。&quot;,
+      &quot;actionable&quot;: &quot;改为可执行阈值：COHR『收盘 &lt;$224 且 LITE 当日跌幅 &gt;3%』；LITE『连续 3 个交易日 LITE 相对 COHR 累计跑输 &gt;8%』。&quot;,
+      &quot;source&quot;: &quot;llm_critic&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;INFO&quot;,
+      &quot;category&quot;: &quot;THESIS_WEAKNESS&quot;,
+      &quot;affected_tickers&quot;: [
+        &quot;$COHR&quot;
+      ],
+      &quot;title&quot;: &quot;COHR估值数学自相矛盾&quot;,
+      &quot;detail&quot;: &quot;①称『远期 P/E 约 22 倍』，又给『FY2028 EPS 从 $5.61 升至 $15.75』。以现价 $255.83 计：$255.83/$15.75 ≈ 16.2x，而非 22x；若 22x 成立则对应 EPS≈$11.6，与 $15.75 不符。『错杀』的核心估值论据到底锚定哪个 EPS、哪个财年不清，影响『22x 仍便宜』这一结论的可信度。&quot;,
+      &quot;actionable&quot;: &quot;明确 22x 对应的是哪一年 EPS（NTM 还是 FY2028），把估值锚定口径写死，别混用。&quot;,
+      &quot;source&quot;: &quot;llm_critic&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;INFO&quot;,
+      &quot;category&quot;: &quot;DATA_LIMITATION&quot;,
+      &quot;affected_tickers&quot;: [
+        &quot;*&quot;
+      ],
+      &quot;title&quot;: &quot;价格与关键数据无来源、且与常识量级偏离&quot;,
+      &quot;detail&quot;: &quot;报告引用的关键数字（AVGO AI 半导体收入 $223 亿 +245%、TIKR『27 位分析师覆盖』、MU $756.75、LITE $574.78、COHR $255.83）均未给任何 URL 或可复核出处。其中 MU/LITE 的价格量级与公开参考市场价偏离很大（MU 公开价约百元级、LITE 约百元级），无法判断是模拟数据还是编造。Serenity 四个查询全空已在报告中如实披露（这点没问题），但由此 Layer 4 的社交结论是『新闻流推断』而非数据，不应被当作已验证信号。这是系统/工具取不到数据的问题，不阻断下单，但所有 R:R 计算建立在无法复核的价格上。&quot;,
+      &quot;actionable&quot;: &quot;下单前用实时行情复核这四个现价/入场/止损点位；把 AVGO、分析师覆盖等关键数字补上可点击来源，否则以『未经验证』对待。&quot;,
+      &quot;source&quot;: &quot;llm_critic&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;INFO&quot;,
+      &quot;category&quot;: &quot;DATA_LIMITATION&quot;,
+      &quot;affected_tickers&quot;: [
+        &quot;*&quot;
+      ],
+      &quot;title&quot;: &quot;日期星期自相矛盾&quot;,
+      &quot;detail&quot;: &quot;Layer 1 写『12/12 周一，承接 12/11 周五』，且 JSON scan_date=2026-12-12。但 12/11 若是周五，则 12/12 应为周六，不可能是周一；且 2026-12-12 实际是周六。日期/星期口径内部矛盾，削弱整段宏观叙事（Fed 时点、AVGO 财报日、下周财报窗口）的时间线可信度。&quot;,
+      &quot;actionable&quot;: &quot;核对扫描真实日期，用真实交易日历重排『周五抛售→周一反弹』的因果链和财报倒计时。&quot;,
+      &quot;source&quot;: &quot;llm_critic&quot;
+    }
+  ]
+}
+```
+</p></div>
+      </details>
+    </section>
+    
+  <footer class="app-foot">
+    生成时间 2026-12-12 04:24 UTC · 数据来源 Yahoo Finance (~15分钟延迟) ·
+    <a href="https://github.com/beer98/pipboy-ai-vault">GitHub</a>
+  </footer>
+</div>
+</body>
+</html>
