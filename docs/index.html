@@ -208,10 +208,10 @@ footer.app-foot a { color: var(--text-dim); }
   
     <section class="banner banner-buy">
       <div class="banner-head">今日核心判断</div>
-      <div class="banner-headline">今天可以下手 3 只</div>
+      <div class="banner-headline">今天可以下手 2 只</div>
       <div class="banner-counts">
-        <span class="count-buy">🟢 BUY <strong>3</strong></span>
-        <span class="count-watch">🟡 WATCH <strong>0</strong></span>
+        <span class="count-buy">🟢 BUY <strong>2</strong></span>
+        <span class="count-watch">🟡 WATCH <strong>1</strong></span>
         <span class="count-avoid">🔴 AVOID <strong>0</strong></span>
       </div>
       <div class="audit-stat">✓ 单轮审计通过，无 BLOCKER</div>
@@ -225,42 +225,87 @@ footer.app-foot a { color: var(--text-dim); }
       <div class="pick-ribbon">BUY</div>
       <div class="pick-head">
         <div>
+          <div class="ticker">$ETN</div>
+          <div class="direction">LONG</div>
+        </div>
+        <div class="price-block">
+          <div class="price">$317.45</div>
+          <div class="change up">+0.92%</div>
+        </div>
+      </div>
+      <div class="pick-trend">
+        <svg viewBox="0 0 140 40" width="140" height="40" xmlns="http://www.w3.org/2000/svg" class="sparkline"><path d="M 0.0,16.2 L 35.0,2.0 L 70.0,33.3 L 105.0,32.5 L 140.0,38.0 L 140,40 L 0,40 Z" fill="#15803D" fill-opacity="0.08"/><path d="M 0.0,16.2 L 35.0,2.0 L 70.0,33.3 L 105.0,32.5 L 140.0,38.0" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="trend-label">5日 -3.5%</div>
+      </div>
+      
+    <div class="zone-bar-wrap">
+      <div class="zone-bar">
+        <div class="zone-entry" style="left:22.8%;width:11.3%" title="入场区 $310-$320"></div>
+        <div class="marker stop" style="left:6.9%" title="止损 $296.0"></div><div class="marker-label stop-label" style="left:6.9%">stop $296</div><div class="marker target" style="left:93.1%" title="止盈 $372.0"></div><div class="marker-label target-label" style="left:93.1%">target $372</div><div class="marker current" style="left:31.2%" title="当前 $317.45"></div><div class="marker-label current-label" style="left:31.2%">$317.45</div>
+      </div>
+    </div>
+    
+      <div class="pick-meta">
+        <div class="meta-row"><span class="meta-key">入场区间</span><span class="meta-val">310.00-320.00</span></div>
+        <div class="meta-row"><span class="meta-key">结构</span><span class="meta-val">正股（回踩区间分两笔）</span></div>
+      </div>
+      <div class="pick-thesis">AI数据中心电力瓶颈是唯一与neocloud capex下修相关性最低的AI链节点，全链冲高回落日它逆势收红，防御属性尚未被定价完。</div>
+      <div class="pick-reason"><span class="reason-icon">✓</span> 区间内，可执行</div>
+      
+    <details class="reasoning">
+      <summary>🔬 为什么这只票（5 层思考漏斗）</summary>
+      <div class="reasoning-body">
+        <div class="layer-row"><span class="layer-tag">L1 催化剂</span><span>BI下调2027-2030 neocloud支出40%，电力节点与AI capex相关性最低</span></div>
+        <div class="layer-row"><span class="layer-tag">L2 供应链节点</span><span>数据中心变压器/HVDC，lead time &gt;2年，产能刚性</span></div>
+        <div class="layer-section"><span class="layer-tag">L3 7 维度打分</span><div class="scorecard"><div class="score-avg">总分 <strong>6.9</strong> / 10</div><div class="score-row"><span class="score-label">产能/需求剪刀差</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div><div class="score-row"><span class="score-label">替代难度</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">估值安全垫</span><span class="score-track"><span class="score-fill" style="width:50%;background:var(--watch)"></span></span><span class="score-val">5</span></div><div class="score-row"><span class="score-label">财务质量</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">技术形态</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">期权链流动性</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">反向关注度</span><span class="score-track"><span class="score-fill" style="width:50%;background:var(--watch)"></span></span><span class="score-val">5</span></div></div></div>
+        <div class="layer-row"><span class="layer-tag">L4 社交信号</span><span>无Serenity信号（工具链路故障）；卖方覆盖密集度中等，未出现拥挤喊单</span></div>
+        <div class="layer-row"><span class="layer-tag">L5 期权结构</span><span>波动率未极端，回踩区间内直接正股建仓更优</span></div>
+        <div class="layer-row failure"><span class="layer-tag">⚠ 失败信号</span><span>如果错了，最先在[ETN与SOX背离度]上看到[SOX跌2%日子ETN反跌超1.5%]的变化</span></div>
+      </div>
+    </details>
+    
+    </article>
+    
+    <article class="pick-card verdict-watch">
+      <div class="pick-ribbon">WATCH</div>
+      <div class="pick-head">
+        <div>
           <div class="ticker">$COHR</div>
           <div class="direction">LONG</div>
         </div>
         <div class="price-block">
           <div class="price">$252.12</div>
-          <div class="change down">-1.75%</div>
+          <div class="change down">-0.78%</div>
         </div>
       </div>
       <div class="pick-trend">
-        <svg viewBox="0 0 140 40" width="140" height="40" xmlns="http://www.w3.org/2000/svg" class="sparkline"><path d="M 0.0,38.0 L 35.0,23.4 L 70.0,25.6 L 105.0,2.0 L 140.0,7.3 L 140,40 L 0,40 Z" fill="#15803D" fill-opacity="0.08"/><path d="M 0.0,38.0 L 35.0,23.4 L 70.0,25.6 L 105.0,2.0 L 140.0,7.3" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg viewBox="0 0 140 40" width="140" height="40" xmlns="http://www.w3.org/2000/svg" class="sparkline"><path d="M 0.0,38.0 L 35.0,23.4 L 70.0,25.6 L 105.0,2.0 L 140.0,7.3 L 140,40 L 0,40 Z" fill="#B45309" fill-opacity="0.08"/><path d="M 0.0,38.0 L 35.0,23.4 L 70.0,25.6 L 105.0,2.0 L 140.0,7.3" fill="none" stroke="#B45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <div class="trend-label">5日 +9.4%</div>
       </div>
       
     <div class="zone-bar-wrap">
       <div class="zone-bar">
-        <div class="zone-entry" style="left:22.0%;width:13.3%" title="入场区 $245-$260"></div>
-        <div class="marker stop" style="left:6.9%" title="止损 $228.0"></div><div class="marker-label stop-label" style="left:6.9%">stop $228</div><div class="marker target" style="left:93.1%" title="止盈 $325.0"></div><div class="marker-label target-label" style="left:93.1%">target $325</div><div class="marker current" style="left:28.3%" title="当前 $252.12"></div><div class="marker-label current-label" style="left:28.3%">$252.12</div>
+        <div class="zone-entry" style="left:26.9%;width:14.0%" title="入场区 $238-$252"></div>
+        <div class="marker stop" style="left:6.9%" title="止损 $218.0"></div><div class="marker-label stop-label" style="left:6.9%">stop $218</div><div class="marker target" style="left:93.1%" title="止盈 $304.0"></div><div class="marker-label target-label" style="left:93.1%">target $304</div><div class="marker current" style="left:41.1%" title="当前 $252.12"></div><div class="marker-label current-label" style="left:41.1%">$252.12</div>
       </div>
     </div>
     
       <div class="pick-meta">
-        <div class="meta-row"><span class="meta-key">入场区间</span><span class="meta-val">245.00-260.00</span></div>
-        <div class="meta-row"><span class="meta-key">结构</span><span class="meta-val">正股（冲高回落日小仓试探）</span></div>
+        <div class="meta-row"><span class="meta-key">入场区间</span><span class="meta-val">238.00-252.00</span></div>
+        <div class="meta-row"><span class="meta-key">结构</span><span class="meta-val">SellPut30Δ（行权~225，30-45DTE）</span></div>
       </div>
-      <div class="pick-thesis">BofA上调且CEO称2027年产能已完全售罄，却因Nvidia 10-Q延迟被错杀，forward PE 20x远低于5年均值23.7x</div>
-      <div class="pick-reason"><span class="reason-icon">✓</span> 区间内，可执行</div>
+      <div class="pick-thesis">Nvidia 20亿美元在手且为CPO主导客户，10-Q补交后治理压制解除；FWD P/E 20x仅为5年峰值的1/3，股价已低于Nvidia入场价256.80。</div>
+      <div class="pick-reason"><span class="reason-icon">✓</span> 高于入场区 0.0%，等回踩</div>
       
     <details class="reasoning">
       <summary>🔬 为什么这只票（5 层思考漏斗）</summary>
       <div class="reasoning-body">
-        <div class="layer-row"><span class="layer-tag">L1 催化剂</span><span>Layer 1 - BofA升级COHR目标$325+CEO称2027产能售罄+Nvidia持股被申报风波牵连</span></div>
-        <div class="layer-row"><span class="layer-tag">L2 供应链节点</span><span>Layer 2 - CPO光学/800G-1.6T光模块+激光器(Nvidia CPO领导供应商)</span></div>
-        <div class="layer-section"><span class="layer-tag">L3 7 维度打分</span><div class="scorecard"><div class="score-avg">总分 <strong>7.6</strong> / 10</div><div class="score-row"><span class="score-label">产能/需求剪刀差</span><span class="score-track"><span class="score-fill" style="width:100%;background:var(--buy)"></span></span><span class="score-val">10</span></div><div class="score-row"><span class="score-label">替代难度</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div><div class="score-row"><span class="score-label">估值安全垫</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">财务质量</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">技术形态</span><span class="score-track"><span class="score-fill" style="width:40%;background:var(--watch)"></span></span><span class="score-val">4</span></div><div class="score-row"><span class="score-label">期权链流动性</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div><div class="score-row"><span class="score-label">反向关注度</span><span class="score-track"><span class="score-fill" style="width:60%;background:var(--watch)"></span></span><span class="score-val">6</span></div></div></div>
-        <div class="layer-row"><span class="layer-tag">L4 社交信号</span><span>Layer 4 - 卖方转多(BofA/Citi为申报风波辩护)，但未获取Serenity数据</span></div>
-        <div class="layer-row"><span class="layer-tag">L5 期权结构</span><span>Layer 5 - 小仓正股试探，不追今日冲高回落</span></div>
-        <div class="layer-row failure"><span class="layer-tag">⚠ 失败信号</span><span>若COHR收破230且10日趋势&lt;-10%，或LITE同步跌穿550，则我方论点被推翻</span></div>
+        <div class="layer-row"><span class="layer-tag">L1 催化剂</span><span>Nvidia补交10-Q消除COHR治理压制；Nvidia持COHR 20亿美元且仍全数持有</span></div>
+        <div class="layer-row"><span class="layer-tag">L2 供应链节点</span><span>CPO共封装光学+激光器/硅光封装，Nvidia为主导客户</span></div>
+        <div class="layer-section"><span class="layer-tag">L3 7 维度打分</span><div class="scorecard"><div class="score-avg">总分 <strong>6.9</strong> / 10</div><div class="score-row"><span class="score-label">产能/需求剪刀差</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">替代难度</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div><div class="score-row"><span class="score-label">估值安全垫</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">财务质量</span><span class="score-track"><span class="score-fill" style="width:50%;background:var(--watch)"></span></span><span class="score-val">5</span></div><div class="score-row"><span class="score-label">技术形态</span><span class="score-track"><span class="score-fill" style="width:30%;background:var(--avoid)"></span></span><span class="score-val">3</span></div><div class="score-row"><span class="score-label">期权链流动性</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div><div class="score-row"><span class="score-label">反向关注度</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div></div></div>
+        <div class="layer-row"><span class="layer-tag">L4 社交信号</span><span>卖方称申报延迟是治理overhang非运营问题；今日长上影，情绪转谨慎</span></div>
+        <div class="layer-row"><span class="layer-tag">L5 期权结构</span><span>高波动+需回踩，卖30Δ看跌收权利金并在225接货</span></div>
+        <div class="layer-row failure"><span class="layer-tag">⚠ 失败信号</span><span>如果错了，最先在[COHR FWD P/E与CPO首季收入]上看到[P/E破17x且12月季度CPO收入仍未确认]的变化</span></div>
       </div>
     </details>
     
@@ -270,87 +315,42 @@ footer.app-foot a { color: var(--text-dim); }
       <div class="pick-ribbon">BUY</div>
       <div class="pick-head">
         <div>
-          <div class="ticker">$MU</div>
+          <div class="ticker">$MRVL</div>
           <div class="direction">LONG</div>
         </div>
         <div class="price-block">
-          <div class="price">$739.65</div>
-          <div class="change down">-2.76%</div>
+          <div class="price">$147.51</div>
+          <div class="change down">-1.12%</div>
         </div>
       </div>
       <div class="pick-trend">
-        <svg viewBox="0 0 140 40" width="140" height="40" xmlns="http://www.w3.org/2000/svg" class="sparkline"><path d="M 0.0,38.0 L 35.0,8.9 L 70.0,20.5 L 105.0,2.0 L 140.0,8.7 L 140,40 L 0,40 Z" fill="#15803D" fill-opacity="0.08"/><path d="M 0.0,38.0 L 35.0,8.9 L 70.0,20.5 L 105.0,2.0 L 140.0,8.7" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <div class="trend-label">5日 +11.2%</div>
+        <svg viewBox="0 0 140 40" width="140" height="40" xmlns="http://www.w3.org/2000/svg" class="sparkline"><path d="M 0.0,31.3 L 35.0,2.0 L 70.0,38.0 L 105.0,22.7 L 140.0,28.3 L 140,40 L 0,40 Z" fill="#15803D" fill-opacity="0.08"/><path d="M 0.0,31.3 L 35.0,2.0 L 70.0,38.0 L 105.0,22.7 L 140.0,28.3" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="trend-label">5日 +0.5%</div>
       </div>
       
     <div class="zone-bar-wrap">
       <div class="zone-bar">
-        <div class="zone-entry" style="left:21.3%;width:14.4%" title="入场区 $700-$740"></div>
-        <div class="marker stop" style="left:6.9%" title="止损 $660.0"></div><div class="marker-label stop-label" style="left:6.9%">stop $660</div><div class="marker target" style="left:93.1%" title="止盈 $900.0"></div><div class="marker-label target-label" style="left:93.1%">target $900</div><div class="marker current" style="left:35.5%" title="当前 $739.65"></div><div class="marker-label current-label" style="left:35.5%">$739.65</div>
+        <div class="zone-entry" style="left:23.1%;width:13.5%" title="入场区 $138-$148"></div>
+        <div class="marker stop" style="left:6.9%" title="止损 $126.0"></div><div class="marker-label stop-label" style="left:6.9%">stop $126</div><div class="marker target" style="left:93.1%" title="止盈 $190.0"></div><div class="marker-label target-label" style="left:93.1%">target $190</div><div class="marker current" style="left:35.9%" title="当前 $147.51"></div><div class="marker-label current-label" style="left:35.9%">$147.51</div>
       </div>
     </div>
     
       <div class="pick-meta">
-        <div class="meta-row"><span class="meta-key">入场区间</span><span class="meta-val">700.00-740.00</span></div>
-        <div class="meta-row"><span class="meta-key">结构</span><span class="meta-val">SellPut30Δ（30-45DTE，在IV高位接过错杀）</span></div>
+        <div class="meta-row"><span class="meta-key">入场区间</span><span class="meta-val">138.00-148.00</span></div>
+        <div class="meta-row"><span class="meta-key">结构</span><span class="meta-val">SellPut30Δ（行权~132，40DTE）</span></div>
       </div>
-      <div class="pick-thesis">Oracle财报引发内存周期担忧但CEO与Rosenblatt确认需求未破，HBM剪刀差+今日全板块中最抗跌</div>
+      <div class="pick-thesis">6个月跌41%、FWD P/E 20x处于5年低位，BofA称跌幅已过度补偿整合风险，Lumentum全股票合并放大体量。</div>
       <div class="pick-reason"><span class="reason-icon">✓</span> 区间内，可执行</div>
       
     <details class="reasoning">
       <summary>🔬 为什么这只票（5 层思考漏斗）</summary>
       <div class="reasoning-body">
-        <div class="layer-row"><span class="layer-tag">L1 催化剂</span><span>Layer 1 - Oracle财报把内存周期推上风口浪尖；Micron CEO称AI处于递归自我改进临界点</span></div>
-        <div class="layer-row"><span class="layer-tag">L2 供应链节点</span><span>Layer 2 - HBM3E/HBM4内存，产能vs Hyperscaler需求超强剪刀差</span></div>
-        <div class="layer-section"><span class="layer-tag">L3 7 维度打分</span><div class="scorecard"><div class="score-avg">总分 <strong>7.3</strong> / 10</div><div class="score-row"><span class="score-label">产能/需求剪刀差</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div><div class="score-row"><span class="score-label">替代难度</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">估值安全垫</span><span class="score-track"><span class="score-fill" style="width:60%;background:var(--watch)"></span></span><span class="score-val">6</span></div><div class="score-row"><span class="score-label">财务质量</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div><div class="score-row"><span class="score-label">技术形态</span><span class="score-track"><span class="score-fill" style="width:60%;background:var(--watch)"></span></span><span class="score-val">6</span></div><div class="score-row"><span class="score-label">期权链流动性</span><span class="score-track"><span class="score-fill" style="width:100%;background:var(--buy)"></span></span><span class="score-val">10</span></div><div class="score-row"><span class="score-label">反向关注度</span><span class="score-track"><span class="score-fill" style="width:40%;background:var(--watch)"></span></span><span class="score-val">4</span></div></div></div>
-        <div class="layer-row"><span class="layer-tag">L4 社交信号</span><span>Layer 4 - Rosenblatt仍看157%上行，卖方维持看多态度</span></div>
-        <div class="layer-row"><span class="layer-tag">L5 期权结构</span><span>Layer 5 - 卖cash-secured put收高IV权利金，被指派即低位接货</span></div>
-        <div class="layer-row failure"><span class="layer-tag">⚠ 失败信号</span><span>若MU收破660且HBM合约价下修，或Oracle下调2027数据中心capex指引，则内存转向</span></div>
-      </div>
-    </details>
-    
-    </article>
-    
-    <article class="pick-card verdict-buy">
-      <div class="pick-ribbon">BUY</div>
-      <div class="pick-head">
-        <div>
-          <div class="ticker">$CIEN</div>
-          <div class="direction">LONG</div>
-        </div>
-        <div class="price-block">
-          <div class="price">$249.96</div>
-          <div class="change up">+3.14%</div>
-        </div>
-      </div>
-      <div class="pick-trend">
-        <svg viewBox="0 0 140 40" width="140" height="40" xmlns="http://www.w3.org/2000/svg" class="sparkline"><path d="M 0.0,2.6 L 35.0,2.0 L 70.0,38.0 L 105.0,26.9 L 140.0,18.8 L 140,40 L 0,40 Z" fill="#15803D" fill-opacity="0.08"/><path d="M 0.0,2.6 L 35.0,2.0 L 70.0,38.0 L 105.0,26.9 L 140.0,18.8" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <div class="trend-label">5日 -5.2%</div>
-      </div>
-      
-    <div class="zone-bar-wrap">
-      <div class="zone-bar">
-        <div class="zone-entry" style="left:28.2%;width:14.2%" title="入场区 $240-$252"></div>
-        <div class="marker stop" style="left:6.9%" title="止损 $222.0"></div><div class="marker-label stop-label" style="left:6.9%">stop $222</div><div class="marker target" style="left:93.1%" title="止盈 $295.0"></div><div class="marker-label target-label" style="left:93.1%">target $295</div><div class="marker current" style="left:39.9%" title="当前 $249.96"></div><div class="marker-label current-label" style="left:39.9%">$249.96</div>
-      </div>
-    </div>
-    
-      <div class="pick-meta">
-        <div class="meta-row"><span class="meta-key">入场区间</span><span class="meta-val">240.00-252.00</span></div>
-        <div class="meta-row"><span class="meta-key">结构</span><span class="meta-val">正股（小仓试探）</span></div>
-      </div>
-      <div class="pick-thesis">AI板块全崩日唯一逆势收红的AI光链，10日已回调-15.6%且估值相对便宜、无Nvidia持股包袱</div>
-      <div class="pick-reason"><span class="reason-icon">✓</span> 区间内，可执行</div>
-      
-    <details class="reasoning">
-      <summary>🔬 为什么这只票（5 层思考漏斗）</summary>
-      <div class="reasoning-body">
-        <div class="layer-row"><span class="layer-tag">L1 催化剂</span><span>Layer 1 - 本周CIEN财报是AI optics支出新数据点，Evercore仍看46%上行</span></div>
-        <div class="layer-row"><span class="layer-tag">L2 供应链节点</span><span>Layer 2 - 光网络DCI(数据中心互联)+AI光互联设备</span></div>
-        <div class="layer-section"><span class="layer-tag">L3 7 维度打分</span><div class="scorecard"><div class="score-avg">总分 <strong>7.1</strong> / 10</div><div class="score-row"><span class="score-label">产能/需求剪刀差</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">替代难度</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">估值安全垫</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">财务质量</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">技术形态</span><span class="score-track"><span class="score-fill" style="width:50%;background:var(--watch)"></span></span><span class="score-val">5</span></div><div class="score-row"><span class="score-label">期权链流动性</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">反向关注度</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div></div></div>
-        <div class="layer-row"><span class="layer-tag">L4 社交信号</span><span>Layer 4 - Evercore为CIEN辩护，今日+3.14%逆势收红，资金轮动品种</span></div>
-        <div class="layer-row"><span class="layer-tag">L5 期权结构</span><span>Layer 5 - 小仓正股，不追杠杆</span></div>
-        <div class="layer-row failure"><span class="layer-tag">⚠ 失败信号</span><span>若CIEN收破227(10日低点)且甲骨文下调AI网络支出指引，则逆势只是资金轮动</span></div>
+        <div class="layer-row"><span class="layer-tag">L1 催化剂</span><span>BofA上调MRVL，称41%跌幅过度补偿财务/整合风险；11/1宣布合并Lumentum</span></div>
+        <div class="layer-row"><span class="layer-tag">L2 供应链节点</span><span>定制ASIC/DSP+CPO一体化（合并Lumentum激光器产能）</span></div>
+        <div class="layer-section"><span class="layer-tag">L3 7 维度打分</span><div class="scorecard"><div class="score-avg">总分 <strong>6.7</strong> / 10</div><div class="score-row"><span class="score-label">产能/需求剪刀差</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">替代难度</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">估值安全垫</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">财务质量</span><span class="score-track"><span class="score-fill" style="width:60%;background:var(--watch)"></span></span><span class="score-val">6</span></div><div class="score-row"><span class="score-label">技术形态</span><span class="score-track"><span class="score-fill" style="width:30%;background:var(--avoid)"></span></span><span class="score-val">3</span></div><div class="score-row"><span class="score-label">期权链流动性</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div><div class="score-row"><span class="score-label">反向关注度</span><span class="score-track"><span class="score-fill" style="width:60%;background:var(--watch)"></span></span><span class="score-val">6</span></div></div></div>
+        <div class="layer-row"><span class="layer-tag">L4 社交信号</span><span>Cramer/Murphy 100亿美元协同叙事扩散，拥挤度上升，逆向信号偏弱</span></div>
+        <div class="layer-row"><span class="layer-tag">L5 期权结构</span><span>卖30Δ看跌在10日低138.97下方接货，锁定安全边际</span></div>
+        <div class="layer-row failure"><span class="layer-tag">⚠ 失败信号</span><span>如果错了，最先在[Ciena Q4与MRVL下季指引]上看到[Ciena指引跌破17.5亿美元下沿或MRVL指引低于39亿美元]的变化</span></div>
       </div>
     </details>
     
@@ -360,7 +360,7 @@ footer.app-foot a { color: var(--text-dim); }
   
     <section class="section">
       <h2>📰 最新新闻</h2>
-      <div class="news-grid"><div class="news-card"><h3>$COHR</h3><ul><li><a href="https://finance.yahoo.com/markets/stocks/articles/coherent-cohr-stock-looks-stretched-190832752.html" target="_blank" rel="noopener">Coherent (COHR) Stock Looks Stretched After Fresh AI Optics Buzz</a> <span class="news-pub">Simply Wall St.</span></li><li><a href="https://www.tikr.com/blog/coherent-rises-2-on-bofa-upgrade-as-ceo-says-2027-is-basically-completely-booked-out?ref=yahoofinance&amp;tlnk=yf-261214-cpgcr7vr" target="_blank" rel="noopener">Coherent Rises 2% on BofA Upgrade as CEO Says 2027 Is “Basically Completely Booked Out”</a> <span class="news-pub">TIKR</span></li><li><a href="https://finance.yahoo.com/markets/stocks/articles/lattice-semiconductor-stocks-jump-6-174051597.html" target="_blank" rel="noopener">Lattice Semiconductor Stocks Jump 6.01% on Bank of America Upgrade</a> <span class="news-pub">GuruFocus.com</span></li></ul></div><div class="news-card"><h3>$MU</h3><ul><li><a href="https://www.investors.com/market-trend/stock-market-today/dow-jones-futures-sp500-nasdaq/?src=A00220&amp;yptr=yahoo" target="_blank" rel="noopener">Dow Jones Futures: S&amp;P 500, Nasdaq, Nvidia Sell Off But Anthropic, SpaceX, Tesla Rally; Oracle Climbs On Earnings</a> <span class="news-pub">Investor&#x27;s Business Daily</span></li><li><a href="https://www.thestreet.com/investing/stocks/oracles-next-move-could-rattle-more-than-its-own-stock" target="_blank" rel="noopener">Oracle&#x27;s next move could rattle more than its own stock</a> <span class="news-pub">TheStreet</span></li><li><a href="https://www.fool.com/investing/2026/12/14/sk-hynix-reportedly-plans-a-chip-plant-in-ohio-here-s-my-take-on-micron-stock-now/" target="_blank" rel="noopener">SK Hynix Reportedly Plans a Chip Plant in Ohio. Here&#x27;s My Take on Micron Stock Now.</a> <span class="news-pub">Motley Fool</span></li></ul></div><div class="news-card"><h3>$CIEN</h3><ul><li><a href="https://www.tikr.com/blog/ciena-dropped-5-in-a-week-on-an-inventory-charge-evercore-sees-54-upside-from-here?ref=yahoofinance&amp;tlnk=yf-261214-wjw2547c" target="_blank" rel="noopener">Ciena Dropped 5% in a Week on an Inventory Charge. Evercore Sees 46% Upside From Here</a> <span class="news-pub">TIKR</span></li><li><a href="https://www.tikr.com/blog/coherent-rises-2-on-bofa-upgrade-as-ceo-says-2027-is-basically-completely-booked-out?ref=yahoofinance&amp;tlnk=yf-261214-cpgcr7vr" target="_blank" rel="noopener">Coherent Rises 2% on BofA Upgrade as CEO Says 2027 Is “Basically Completely Booked Out”</a> <span class="news-pub">TIKR</span></li><li><a href="https://finance.yahoo.com/technology/ai/articles/viavi-rides-ai-data-center-160400333.html" target="_blank" rel="noopener">VIAVI Rides on AI Data Center Demand: Can Growth Momentum Continue?</a> <span class="news-pub">Zacks</span></li></ul></div></div>
+      <div class="news-grid"><div class="news-card"><h3>$ETN</h3><ul><li><a href="https://www.tikr.com/blog/ge-vernova-has-slid-since-june-why-citi-just-upgraded-it-and-sees-44-upside?ref=yahoofinance&amp;tlnk=yf-261214-4rpc2r63" target="_blank" rel="noopener">GE Vernova Has Slid Since June: Why Citi Just Upgraded It and Sees 44% Upside</a> <span class="news-pub">TIKR</span></li><li><a href="https://www.trefis.com/stock/eix/articles/634463/is-edison-stock-a-real-bargain/2026-12-14" target="_blank" rel="noopener">Is Edison Stock A Real Bargain?</a> <span class="news-pub">Trefis</span></li><li><a href="https://www.tikr.com/blog/caterpillar-has-been-cut-in-half-almost-exactly-from-its-high-per-mike-santoli-is-the-ai-power-trade-over?ref=yahoofinance&amp;tlnk=yf-261213-43hwmqp3" target="_blank" rel="noopener">Caterpillar Has Been “Cut in Half Almost Exactly” From Its High, per Mike Santoli. Is the AI Power Trade Over?</a> <span class="news-pub">TIKR</span></li></ul></div><div class="news-card"><h3>$COHR</h3><ul><li><a href="https://finance.yahoo.com/markets/stocks/articles/coherent-cohr-stock-looks-stretched-190832752.html" target="_blank" rel="noopener">Coherent (COHR) Stock Looks Stretched After Fresh AI Optics Buzz</a> <span class="news-pub">Simply Wall St.</span></li><li><a href="https://www.tikr.com/blog/coherent-rises-2-on-bofa-upgrade-as-ceo-says-2027-is-basically-completely-booked-out?ref=yahoofinance&amp;tlnk=yf-261214-cpgcr7vr" target="_blank" rel="noopener">Coherent Rises 2% on BofA Upgrade as CEO Says 2027 Is “Basically Completely Booked Out”</a> <span class="news-pub">TIKR</span></li><li><a href="https://finance.yahoo.com/markets/stocks/articles/lattice-semiconductor-stocks-jump-6-174051597.html" target="_blank" rel="noopener">Lattice Semiconductor Stocks Jump 6.01% on Bank of America Upgrade</a> <span class="news-pub">GuruFocus.com</span></li></ul></div><div class="news-card"><h3>$MRVL</h3><ul><li><a href="https://finance.yahoo.com/markets/stocks/articles/marvell-technology-holders-bought-75-070844185.html" target="_blank" rel="noopener">What Marvell Technology Holders Bought Into Before A 75% Run</a> <span class="news-pub">Simply Wall St.</span></li><li><a href="https://www.tikr.com/blog/credo-is-down-72-since-june-goldman-sachs-still-sees-115-upside?ref=yahoofinance&amp;tlnk=yf-261214-h8h88fqg" target="_blank" rel="noopener">Credo Is Down 72% Since June. Goldman Sachs Still Sees 115% Upside</a> <span class="news-pub">TIKR</span></li><li><a href="https://www.barrons.com/articles/stock-movers-4b141823?siteid=yhoof2&amp;yptr=yahoo" target="_blank" rel="noopener">Oracle, Nvidia, Anthropic, Bristol Myers, Boeing, Meta, DJT, and More Stocks That Explain Today’s Market</a> <span class="news-pub">Barrons.com</span></li></ul></div></div>
     </section>
     
   
@@ -379,7 +379,7 @@ footer.app-foot a { color: var(--text-dim); }
     </section>
     
   <footer class="app-foot">
-    生成时间 2026-12-15 08:50 UTC · 数据来源 Yahoo Finance (~15分钟延迟) ·
+    生成时间 2026-12-15 10:18 UTC · 数据来源 Yahoo Finance (~15分钟延迟) ·
     <a href="https://github.com/beer98/pipboy-ai-vault">GitHub</a>
   </footer>
 </div>
