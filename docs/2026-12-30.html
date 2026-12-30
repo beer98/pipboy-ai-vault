@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>瓶颈猎手 · 2026-12-30</title>
+<style>
+:root {
+  --bg: #F8F6F1;
+  --card: #FFFFFF;
+  --border: #E8E5DE;
+  --text: #1F2937;
+  --text-dim: #6B7280;
+  --buy: #15803D;
+  --buy-soft: #DCFCE7;
+  --watch: #B45309;
+  --watch-soft: #FEF3C7;
+  --avoid: #B91C1C;
+  --avoid-soft: #FEE2E2;
+  --accent: #1D4ED8;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", "Noto Sans CJK SC", Roboto, "Helvetica Neue",
+               Arial, sans-serif;
+  line-height: 1.5;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+.container { max-width: 920px; margin: 0 auto; padding: 24px 18px 80px; }
+header.app-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+}
+header.app-head h1 { font-size: 20px; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+header.app-head .date { color: var(--text-dim); font-size: 14px; font-variant-numeric: tabular-nums; }
+header.app-head .subtitle { color: var(--text-dim); font-size: 13px; margin-top: 4px; }
+
+.banner {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px 24px 20px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.banner::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+  background: var(--text-dim);
+}
+.banner-buy::before { background: var(--buy); }
+.banner-watch::before { background: var(--watch); }
+.banner-avoid::before { background: var(--avoid); }
+.banner-head { font-size: 13px; color: var(--text-dim); margin-bottom: 8px; letter-spacing: 0.04em; text-transform: uppercase; }
+.banner-headline { font-size: 26px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; margin-bottom: 14px; }
+.banner-counts { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--text-dim); }
+.banner-counts strong { color: var(--text); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.warning {
+  margin-top: 14px; padding: 10px 14px;
+  background: var(--avoid-soft); color: var(--avoid);
+  border-radius: 8px; font-weight: 600; font-size: 13px;
+}
+
+.section { margin-bottom: 28px; }
+.section h2 { font-size: 16px; font-weight: 600; margin: 0 0 14px; color: var(--text); }
+
+.picks-grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .picks-grid { grid-template-columns: 1fr 1fr; } }
+
+.pick-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  position: relative;
+}
+.pick-ribbon {
+  position: absolute; top: 0; right: 18px;
+  padding: 4px 10px;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  border-radius: 0 0 6px 6px;
+  color: white;
+}
+.verdict-buy .pick-ribbon { background: var(--buy); }
+.verdict-watch .pick-ribbon { background: var(--watch); }
+.verdict-avoid .pick-ribbon { background: var(--avoid); }
+.verdict-buy { border-left: 3px solid var(--buy); }
+.verdict-watch { border-left: 3px solid var(--watch); }
+.verdict-avoid { border-left: 3px solid var(--avoid); }
+
+.pick-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.ticker { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 700; font-size: 18px; }
+.direction { color: var(--text-dim); font-size: 11px; letter-spacing: 0.06em; margin-top: 2px; }
+.price-block { text-align: right; }
+.price { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 18px; font-weight: 700; }
+.change { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.change.up { color: var(--buy); }
+.change.down { color: var(--avoid); }
+
+.pick-trend { display: flex; align-items: center; gap: 12px; margin: 10px 0; }
+.sparkline { display: block; }
+.trend-label { font-size: 12px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+
+.zone-bar-wrap { padding: 16px 0 30px; position: relative; }
+.zone-bar { position: relative; height: 4px; background: #EEE9DF; border-radius: 2px; }
+.zone-entry { position: absolute; top: 0; height: 100%; background: var(--accent); opacity: 0.5; border-radius: 2px; }
+.marker {
+  position: absolute; top: 50%; transform: translate(-50%, -50%);
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid white; box-shadow: 0 0 0 1px var(--text-dim);
+}
+.marker.stop { background: var(--avoid); box-shadow: 0 0 0 1px var(--avoid); }
+.marker.target { background: var(--buy); box-shadow: 0 0 0 1px var(--buy); }
+.marker.current { background: var(--text); box-shadow: 0 0 0 1px var(--text); width: 14px; height: 14px; }
+.marker-label {
+  position: absolute; top: 14px; transform: translateX(-50%);
+  font-size: 10px; color: var(--text-dim);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.current-label { top: 18px; color: var(--text); font-weight: 600; }
+
+.pick-meta { font-size: 13px; }
+.meta-row { display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px dashed var(--border); }
+.meta-row:first-child { border-top: none; }
+.meta-key { color: var(--text-dim); }
+.meta-val { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; }
+
+.pick-thesis { margin-top: 12px; padding: 10px 12px; background: #FBFAF6; border-radius: 8px; font-size: 13px; color: var(--text-dim); line-height: 1.55; }
+.pick-reason { margin-top: 10px; font-size: 13px; font-weight: 500; }
+.verdict-buy .pick-reason { color: var(--buy); }
+.verdict-watch .pick-reason { color: var(--watch); }
+.verdict-avoid .pick-reason { color: var(--avoid); }
+.reason-icon { margin-right: 4px; }
+
+.news-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .news-grid { grid-template-columns: 1fr 1fr; } }
+.news-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.news-card h3 { margin: 0 0 8px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14px; }
+.news-card ul { list-style: none; padding: 0; margin: 0; }
+.news-card li { padding: 6px 0; border-top: 1px dashed var(--border); font-size: 13px; line-height: 1.45; }
+.news-card li:first-child { border-top: none; }
+.news-card a { color: var(--accent); text-decoration: none; }
+.news-card a:hover { text-decoration: underline; }
+.news-pub { color: var(--text-dim); font-size: 11px; margin-left: 6px; }
+
+.critic { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 0; }
+.critic summary { padding: 14px 18px; cursor: pointer; font-weight: 600; font-size: 14px; user-select: none; list-style: none; }
+.critic summary::-webkit-details-marker { display: none; }
+.critic summary::before { content: "▸ "; color: var(--text-dim); }
+.critic[open] summary::before { content: "▾ "; }
+.critic-body { padding: 0 18px 16px; font-size: 13px; color: var(--text-dim); line-height: 1.7; }
+.critic-body p { margin: 0 0 10px; }
+
+/* Reasoning chain (5-layer thinking funnel) */
+.reasoning { margin-top: 14px; border-top: 1px dashed var(--border); padding-top: 12px; }
+.reasoning summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); list-style: none; padding: 4px 0; user-select: none; }
+.reasoning summary::-webkit-details-marker { display: none; }
+.reasoning summary::before { content: "▸ "; color: var(--text-dim); }
+.reasoning[open] summary::before { content: "▾ "; }
+.reasoning-body { padding-top: 10px; }
+.layer-row { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; font-size: 13px; }
+.layer-row.failure { color: var(--watch); border-top: 1px dashed var(--border); margin-top: 6px; padding-top: 8px; }
+.layer-section { padding: 8px 0; }
+.layer-tag { flex-shrink: 0; min-width: 88px; font-size: 11px; color: var(--text-dim); padding-top: 2px; font-weight: 600; letter-spacing: 0.02em; }
+.scorecard { margin-top: 6px; }
+.score-avg { font-size: 12px; color: var(--text-dim); margin-bottom: 8px; }
+.score-avg strong { color: var(--text); font-size: 13px; }
+.score-row { display: grid; grid-template-columns: 100px 1fr 28px; gap: 8px; align-items: center; padding: 3px 0; font-size: 12px; }
+.score-label { color: var(--text-dim); }
+.score-track { background: #EEE9DF; height: 8px; border-radius: 4px; overflow: hidden; }
+.score-fill { display: block; height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+.score-val { text-align: right; font-family: ui-monospace, "SF Mono", monospace; color: var(--text); font-weight: 600; }
+
+/* Findings (severity-graded red team) */
+.findings { display: grid; gap: 10px; }
+.finding { border-left: 4px solid; border-radius: 8px; padding: 12px 14px; }
+.finding-head { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; align-items: center; margin-bottom: 6px; }
+.finding-sev { font-weight: 700; letter-spacing: 0.04em; }
+.finding-cat { color: var(--text-dim); font-family: ui-monospace, "SF Mono", monospace; }
+.finding-tickers { color: var(--text-dim); font-family: ui-monospace, "SF Mono", monospace; }
+.data-lim-tag { background: var(--card); color: var(--text-dim); padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); font-weight: 600; }
+.finding-title { font-size: 14px; margin-bottom: 4px; }
+.finding-detail { font-size: 13px; color: var(--text); line-height: 1.55; margin-bottom: 6px; }
+.finding-action { font-size: 12px; color: var(--text-dim); font-style: italic; }
+.finding-source { font-size: 10px; padding: 1px 5px; border-radius: 3px; background: var(--card); border: 1px solid var(--border); color: var(--text-dim); font-family: ui-monospace, "SF Mono", monospace; }
+
+/* Audit stat (self-evolution counter) */
+.audit-stat { margin-top: 10px; padding: 8px 12px; background: #F1F0EB; color: var(--text-dim); border-radius: 6px; font-size: 12px; font-weight: 500; }
+
+footer.app-foot { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 12px; text-align: center; }
+footer.app-foot a { color: var(--text-dim); }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="app-head">
+    <div>
+      <h1>瓶颈猎手</h1>
+      <div class="subtitle">美股每日扫描 · Serenity 思维原型</div>
+    </div>
+    <div class="date">2026-12-30</div>
+  </header>
+  
+    <section class="banner banner-buy">
+      <div class="banner-head">今日核心判断</div>
+      <div class="banner-headline">今天可以下手 1 只</div>
+      <div class="banner-counts">
+        <span class="count-buy">🟢 BUY <strong>1</strong></span>
+        <span class="count-watch">🟡 WATCH <strong>0</strong></span>
+        <span class="count-avoid">🔴 AVOID <strong>0</strong></span>
+      </div>
+      <div class="audit-stat">✓ 单轮审计通过，无 BLOCKER</div>
+      
+    </section>
+    
+  <section class="section">
+    <h2>📊 持仓建议</h2>
+    <div class="picks-grid">
+    <article class="pick-card verdict-buy">
+      <div class="pick-ribbon">BUY</div>
+      <div class="pick-head">
+        <div>
+          <div class="ticker">$MRVL</div>
+          <div class="direction">LONG</div>
+        </div>
+        <div class="price-block">
+          <div class="price">$157.96</div>
+          <div class="change down">-0.36%</div>
+        </div>
+      </div>
+      <div class="pick-trend">
+        <svg viewBox="0 0 140 40" width="140" height="40" xmlns="http://www.w3.org/2000/svg" class="sparkline"><path d="M 0.0,2.0 L 35.0,23.6 L 70.0,16.5 L 105.0,29.0 L 140.0,38.0 L 140,40 L 0,40 Z" fill="#15803D" fill-opacity="0.08"/><path d="M 0.0,2.0 L 35.0,23.6 L 70.0,16.5 L 105.0,29.0 L 140.0,38.0" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="trend-label">5日 -4.0%</div>
+      </div>
+      
+    <div class="zone-bar-wrap">
+      <div class="zone-bar">
+        <div class="zone-entry" style="left:25.3%;width:8.5%" title="入场区 $152-$158"></div>
+        <div class="marker stop" style="left:6.9%" title="止损 $139.0"></div><div class="marker-label stop-label" style="left:6.9%">stop $139</div><div class="marker target" style="left:93.1%" title="止盈 $200.0"></div><div class="marker-label target-label" style="left:93.1%">target $200</div><div class="marker current" style="left:33.7%" title="当前 $157.96"></div><div class="marker-label current-label" style="left:33.7%">$157.96</div>
+      </div>
+    </div>
+    
+      <div class="pick-meta">
+        <div class="meta-row"><span class="meta-key">入场区间</span><span class="meta-val">152.00-158.00</span></div>
+        <div class="meta-row"><span class="meta-key">结构</span><span class="meta-val">正股</span></div>
+      </div>
+      <div class="pick-thesis">1.6T 光模块因 DSP 缺货罕见涨价 25-30%，定价权在上游；Marvell 占高端 DSP 60-70% 份额，21x forward 显著低于 5 年均值 32x。</div>
+      <div class="pick-reason"><span class="reason-icon">✓</span> 区间内，可执行</div>
+      
+    <details class="reasoning">
+      <summary>🔬 为什么这只票（5 层思考漏斗）</summary>
+      <div class="reasoning-body">
+        <div class="layer-row"><span class="layer-tag">L1 催化剂</span><span>Layer 1 - 上海证券报：1.6T 模块因 DSP 缺货涨价 25-30%，800G 涨 10%</span></div>
+        <div class="layer-row"><span class="layer-tag">L2 供应链节点</span><span>Layer 2 - 光模块内部高速 DSP 芯片（占模块 BOM 近 50%）</span></div>
+        <div class="layer-section"><span class="layer-tag">L3 7 维度打分</span><div class="scorecard"><div class="score-avg">总分 <strong>7.4</strong> / 10</div><div class="score-row"><span class="score-label">产能/需求剪刀差</span><span class="score-track"><span class="score-fill" style="width:90%;background:var(--buy)"></span></span><span class="score-val">9</span></div><div class="score-row"><span class="score-label">替代难度</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">估值安全垫</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div><div class="score-row"><span class="score-label">财务质量</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">技术形态</span><span class="score-track"><span class="score-fill" style="width:50%;background:var(--watch)"></span></span><span class="score-val">5</span></div><div class="score-row"><span class="score-label">期权链流动性</span><span class="score-track"><span class="score-fill" style="width:70%;background:var(--buy)"></span></span><span class="score-val">7</span></div><div class="score-row"><span class="score-label">反向关注度</span><span class="score-track"><span class="score-fill" style="width:80%;background:var(--buy)"></span></span><span class="score-val">8</span></div></div></div>
+        <div class="layer-row"><span class="layer-tag">L4 社交信号</span><span>Layer 4 - Serenity 被 TIKR 引述称涨价幅度过大；新闻已多平台扩散，拥挤度中等偏热</span></div>
+        <div class="layer-row"><span class="layer-tag">L5 期权结构</span><span>Layer 5 - 中国需批准 Lumentum 交易，事件风险双向，故用正股而非 SellPut</span></div>
+        <div class="layer-row failure"><span class="layer-tag">⚠ 失败信号</span><span>如果错了，最先在 MRVL 下季非 GAAP 毛利率指引上看到跌回 58% 以下或营收低于 $3.9B guide 的变化</span></div>
+      </div>
+    </details>
+    
+    </article>
+    </div>
+  </section>
+  
+    <section class="section">
+      <h2>📰 最新新闻</h2>
+      <div class="news-grid"><div class="news-card"><h3>$MRVL</h3><ul><li><a href="https://www.tikr.com/blog/a-shortage-of-dsp-chips-is-credos-opening-against-marvells-estimated-60-to-70-share?ref=yahoofinance&amp;tlnk=yf-261230-w9c656fg" target="_blank" rel="noopener">A “Shortage of DSP Chips” Is Credo’s Opening Against Marvell’s Estimated 60% to 70% Share</a> <span class="news-pub">TIKR</span></li><li><a href="https://247wallst.com/investing/2026/12/30/nvidias-ai-chip-dominance-faces-a-2027-inference-test/" target="_blank" rel="noopener">Nvidia’s AI Chip Dominance Faces a 2027 Inference Test</a> <span class="news-pub">24/7 Wall St.</span></li><li><a href="https://247wallst.com/investing/2026/12/30/michael-burry-swapped-his-nvidia-calls-for-broadcom-last-week-broadcom-has-climbed-26-in-a-month-while-nvidia-is-falling-3-today/" target="_blank" rel="noopener">Michael Burry Swapped His NVIDIA Calls for Broadcom Last Week. Broadcom Has Climbed 26% in a Month, While NVIDIA Is Falling 3% Today</a> <span class="news-pub">24/7 Wall St.</span></li></ul></div></div>
+    </section>
+    
+  
+  
+    <section class="section">
+      <details class="critic">
+        <summary>🛡️ 红队自审批注（点击展开）</summary>
+        <div class="critic-body"><p>
+```json
+{
+  &quot;findings&quot;: [
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;THESIS_WEAKNESS&quot;,
+      &quot;affected_tickers&quot;: [&quot;$MRVL&quot;],
+      &quot;title&quot;: &quot;目标价200只靠倍数扩张，与核心论点矛盾&quot;,
+      &quot;detail&quot;: &quot;Layer 3/今日操作表给 MRVL 的买入逻辑是「营收 $8.2B(Jan-26) → 预期 $22.0B(Jan-28)，近乎三倍」，但目标价推导写的是「200（21x→~26x forward）」：158/21 = forward EPS ≈$7.52，200/26 = ≈$7.69，即目标价里隐含的 EPS 与今天的 forward EPS 几乎相同，全部涨幅来自 21x→26x 的倍数扩张。也就是说，整条 thesis 的驱动力（营收三年翻三倍、非 GAAP 毛利率 59-60%）在目标价里完全没有被计入；反过来，如果营收真能到 $22B、毛利率 59%+，目标价 200 又明显偏低。这两个数字不可能同时成立，报告没有给出 EPS 桥接，核心数据可被现有信息直接证伪。&quot;,
+      &quot;actionable&quot;: &quot;要求补一张明确的 EPS 桥接表：FY2027/FY2028 营收、非 GAAP 毛利率、opex 占比、摊薄股数（含/不含 LITE 增发）→ EPS，再重算 forward 倍数与目标价。若 EPS 桥接显示 forward 倍数实为 30x 而非 21x，「便宜」这个论点直接失效。&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;THESIS_WEAKNESS&quot;,
+      &quot;affected_tickers&quot;: [&quot;$MRVL&quot;],
+      &quot;title&quot;: &quot;「定价权在上游」只有断言，无 MRVL 自身涨价证据&quot;,
+      &quot;detail&quot;: &quot;Layer 2 结论「模块厂涨价，是在替 Marvell 收钱」是整篇因果链的关键一环，但报告自引的唯一财务佐证是「本季非 GAAP 指引 59.0-60.0%（上季 58.4%）」——即毛利率环比仅 +60~160bp。按报告自己的口径「DSP 占常规模块 BOM 近一半」+「1.6T 提价 25-30%」，若涨价真的完整传导到 DSP ASP，Marvell 的毛利率和营收结构应有远超 1.4pt 的表现。报告没有给出任何一个 DSP 实际 ASP 上涨的数字、Marvell 自己的涨价公告、或客户预付款/长约披露。上游是否真有定价权，目前只是从模块厂涨价反推的假设。&quot;,
+      &quot;actionable&quot;: &quot;补 DSP 实际 ASP/单机价值量的量化证据（Marvell 财报电话会的 ASIC/optical 分部口径、模块厂 BOM 拆分访谈）。观察 3 月财报：若非 GAAP 毛利率推进不到 60.5%+，视为「传导证伪」。&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;BLIND_SPOT&quot;,
+      &quot;affected_tickers&quot;: [&quot;$MRVL&quot;],
+      &quot;title&quot;: &quot;LPO/CPO 去 DSP 化与「终端需求不增」均未讨论&quot;,
+      &quot;detail&quot;: &quot;Layer 1 ①自己写的机制是「终端需求不增，是上游某个不可替代的小器件产能不够」——这本身就是个反向警示：需求不增的价格弹性是一次性重定价，不是持续周期。更关键的是，光模块 DSP 最经典的失败路径是 LPO（线性可插拔光模块）/CPO（共封装光学）把 DSP 从模块里去掉，这正是 hyperscaler 过去两年削减模块 BOM 的主线；报告在 sector 字段里自己填了「AI/CPO」，全文却没有一个字讨论 CPO/LPO 对 Marvell 60-70% DSP 份额的长期威胁。反方两条（AAOI 说约束是优先级、CRDO 切入）都只覆盖了「份额竞争」，完全没覆盖「产品类别被架构替代」。&quot;,
+      &quot;actionable&quot;: &quot;把 LPO/CPO 渗透率、以及 Marvell 在 CPO 架构中的角色（是否提供相干/DSP 替代方案）作为独立反方论点补上；并为它设可观测信号（hyperscaler 出货结构里 LPO 占比、Nvidia 光互连 roadmap）。&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;BLIND_SPOT&quot;,
+      &quot;affected_tickers&quot;: [&quot;$MRVL&quot;, &quot;$LITE&quot;],
+      &quot;title&quot;: &quot;4.5换1全股票收购的稀释与套利压制从未量化&quot;,
+      &quot;detail&quot;: &quot;报告把 MRVL-LITE 交易作为「双向事件风险」定性提了 3 次，但从未量化：4.5 MRVL 股换 1 LITE 股、作价 $727/LITE 股，按 LITE 约 7 千万股量级是 $500 亿级别的全股票对价，对应 MRVL 约 30%+ 的股数增加。这直接影响：(a) 21x forward 是稀释前还是稀释后（报告未说明），(b) 目标价 $200 未做任何摊薄调整，(c) 固定换股比例意味着 MRVL 股价成为套利资金的交易标的，2027-02-09 股东投票到 2028H1 交割之间会有持续的 deal-paper 压制。整篇对 LITE 的剔除结论（「LITE 独立 thesis 已死」）也全部建立在这个换股比例上。&quot;,
+      &quot;actionable&quot;: &quot;按摊薄后股数重算 forward 倍数与目标价；并把「2027-02-09 股东投票通过率」列为事件监控点。&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;BLIND_SPOT&quot;,
+      &quot;affected_tickers&quot;: [&quot;$MRVL&quot;],
+      &quot;title&quot;: &quot;中国收入敞口未量化，反制风险被降级为定性&quot;,
+      &quot;detail&quot;: &quot;Layer 1 ④引用「12/28 Trump 让中国芯片出口法案成为法律，北京承诺反制」，并称「Marvell 是最大受益者，也是最大靶子」，但全文没有给出 MRVL 的中国收入占比、在华封测/代工敞口，也没有讨论「中国反制」除并购审批外的具体作用路径。以 Marvell 历史披露的约四成对中国客户的收入敞口计，这是一个可量化的风险，报告却把它压缩成一句脚注，同时保持 8% 仓位不变。&quot;,
+      &quot;actionable&quot;: &quot;从 10-K 取中国收入占比与供应链敞口，量化「中国反制 + 并购审批拖延」情形下的营收冲击，并据此判断 8% 是否需要下调或改用期权限定尾部。&quot;
+    },
+    {
+      &quot;severity&quot;: &quot;WARNING&quot;,
+      &quot;category&quot;: &quot;FAILURE_SIGNAL&quot;,
+      &quot;affected_tickers&quot;: [&quot;$MRVL&quot;],
+      &quot;title&quot;: &quot;唯一失败信号是季度滞后指标，且阈值无来源&quot;,
+      &quot;detail&quot;: &quot;报告唯一的失败检测信号是「MRVL 下季非 GAAP 毛利率（~3 月初）指引跌回 58% 以下 / 营收低于 $3.9B guide」。三个问题：(1) 这是滞后指标，用户在日常无法监控，也晚于报告自己给的反方线索（AAOI 说 2027 年初供应显著改善、第三家 DSP 在认证）；(2)「$3.9B guide」毫无来源——Q3 是 $3.16B，$3.9B 隐含 +23% QoQ，为何是这条线而不是 $3.5B 未解释；(3) 报告自己点名的两条最大风险（DSP 交期/涨价是否落地、中国是否批准 LITE 交易）都没有可观测里程碑，尤其没有把 2027-02-09 股东投票与 2028H1 交割窗口制度化地挂上监控点。&quot;,
+      &quot;actionable&quot;: &quot;补三条</p><p>```json
+{
+  &quot;findings&quot;: []
+}
+```
+</p></div>
+      </details>
+    </section>
+    
+  <footer class="app-foot">
+    生成时间 2026-12-30 23:15 UTC · 数据来源 Yahoo Finance (~15分钟延迟) ·
+    <a href="https://github.com/beer98/pipboy-ai-vault">GitHub</a>
+  </footer>
+</div>
+</body>
+</html>
